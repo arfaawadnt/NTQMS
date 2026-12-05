@@ -2,6 +2,7 @@ import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { catchError, of } from 'rxjs';
 import { NavigationApiService } from './api/navigation-api.service';
 import { AuthService } from './auth.service';
+import { I18nService } from './i18n.service';
 import { MenuLabel, NavigationMenu } from './models';
 import { PAGE_CATALOGUE, PAGE_GROUPS, PageEntry } from './page-catalogue';
 import { PermissionsService } from './permissions.service';
@@ -42,16 +43,52 @@ export class NavigationService {
   private readonly api = inject(NavigationApiService);
   private readonly auth = inject(AuthService);
   private readonly perms = inject(PermissionsService);
+  private readonly i18n = inject(I18nService);
 
   private readonly menu = signal<NavigationMenu | null>(null);
 
   private readonly pages = new Map<string, PageEntry>(PAGE_CATALOGUE.map((p) => [p.page, p]));
+  private readonly builtInNames = new Map<string, string>(PAGE_CATALOGUE.map((p) => [p.path, p.label]));
 
   /** The sidebar groups to draw; empty groups are never returned. */
   readonly groups = computed<NavGroup[]>(() => {
     const menu = this.menu();
     return (menu ? this.fromServer(menu) : this.standard()).filter((g) => g.items.length > 0);
   });
+
+  /** Where each offered page sits in the user's menu, by route. */
+  private readonly placed = computed(() => {
+    const byPath = new Map<string, { item: NavItem; group: NavGroup }>();
+    for (const group of this.groups()) {
+      for (const item of group.items) {
+        byPath.set(item.path, { item, group });
+      }
+    }
+    return byPath;
+  });
+
+  /**
+   * The name this client's menu gives the page at `path`, or null when the page
+   * keeps its built-in name (or is not in the menu). Screens that title
+   * themselves use this so a renamed page reads the same everywhere.
+   */
+  clientPageName(path: string): string | null {
+    const item = this.placed().get(path)?.item;
+    if (!item || (!item.text && item.label === this.builtInNames.get(path))) {
+      return null;
+    }
+    return this.i18n.label(item.text, item.label);
+  }
+
+  /** The page's name as the user's menu shows it; `builtInKey` names a page the menu does not hold. */
+  pageName(path: string, builtInKey: string): string {
+    return this.clientPageName(path) ?? this.i18n.t(builtInKey);
+  }
+
+  /** The module the user's menu files the page under, if the menu holds the page. */
+  moduleOf(path: string): NavGroup | undefined {
+    return this.placed().get(path)?.group;
+  }
 
   constructor() {
     effect(() => {

@@ -1,22 +1,26 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18nService } from '../../core/i18n.service';
-import { HELP_TOPICS, HelpTopic, helpGroupsInOrder, tr } from '../../core/help/help-content';
+import { HELP_TOPICS, HelpTopic, tr } from '../../core/help/help-content';
 import { navIcon } from '../../core/nav-icons';
+import { NavigationService } from '../../core/navigation.service';
 import { ExportsApiService } from '../../core/api/exports-api.service';
 import { ManualGroupRequest } from '../../core/models';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 import { HelpBodyComponent } from '../../shared/ui/help-body.component';
 
-/** One rendered manual section: a sidebar group and the topics beneath it. */
+/** One rendered manual section: a sidebar module and the topics beneath it. */
 interface ManualSection {
-  groupKey: string;
+  /** Stable identity of the section for rendering. */
+  id: string;
+  /** The module's name as the user's menu shows it. */
+  title: string;
   topics: HelpTopic[];
 }
 
 /**
  * The standalone User Manual: every page's workflow help in one searchable
- * reference, grouped exactly like the sidebar. Each entry expands to the same
+ * reference, grouped and named exactly like the user's own sidebar. Each entry expands to the same
  * description / workflow diagram / progress bar / usage shown in the in-page
  * help popup, so the manual and the popups never drift apart.
  */
@@ -41,9 +45,9 @@ interface ManualSection {
       <p class="muted">{{ i18n.t('manual.noMatch') }}</p>
     }
 
-    @for (section of sections(); track section.groupKey) {
+    @for (section of sections(); track section.id) {
       <section class="group">
-        <h2 class="ghead">{{ i18n.t(section.groupKey) }}</h2>
+        <h2 class="ghead">{{ section.title }}</h2>
         <div class="grid">
           @for (t of section.topics; track t.route) {
             <article class="card topic" [class.open]="expanded() === t.route">
@@ -56,7 +60,7 @@ interface ManualSection {
                   </svg>
                 </span>
                 <span class="ttl">
-                  <span class="tname">{{ i18n.t(t.titleKey) }}</span>
+                  <span class="tname">{{ name(t) }}</span>
                   <span class="tsum">{{ text(t.summary) }}</span>
                 </span>
                 <span class="chev" [class.up]="expanded() === t.route" aria-hidden="true">⌄</span>
@@ -115,6 +119,7 @@ interface ManualSection {
 export class ManualComponent {
   readonly i18n = inject(I18nService);
   private readonly exportsApi = inject(ExportsApiService);
+  private readonly navigation = inject(NavigationService);
 
   readonly total = HELP_TOPICS.length;
   readonly search = signal('');
@@ -127,17 +132,54 @@ export class ManualComponent {
     if (!q) { return HELP_TOPICS; }
     const lang = this.i18n.lang();
     return HELP_TOPICS.filter((t) =>
-      `${this.i18n.t(t.titleKey)} ${tr(t.summary, lang)}`.toLowerCase().includes(q));
+      `${this.name(t)} ${tr(t.summary, lang)}`.toLowerCase().includes(q));
   });
 
   readonly matchCount = computed(() => this.matches().length);
 
-  readonly sections = computed<ManualSection[]>(() => {
-    const found = this.matches();
-    return helpGroupsInOrder()
-      .map((groupKey) => ({ groupKey, topics: found.filter((t) => t.groupKey === groupKey) }))
-      .filter((s) => s.topics.length > 0);
-  });
+  readonly sections = computed<ManualSection[]>(() => this.arrange(this.matches()));
+
+  /** The topic's page name as the user's menu shows it. */
+  name(topic: HelpTopic): string {
+    return this.navigation.pageName(topic.route, topic.titleKey);
+  }
+
+  /**
+   * Files topics under the modules of the user's own menu, in menu order. A topic
+   * whose page the menu does not hold (hidden for this client, or not a menu
+   * page) joins the module that still carries its built-in group name, or else
+   * forms a section under that built-in name after the menu's modules.
+   */
+  private arrange(topics: readonly HelpTopic[]): ManualSection[] {
+    const sections: (ManualSection & { builtInKey: string | null })[] = this.navigation.groups().map((group) => ({
+      id: `module:${group.key}`,
+      title: this.i18n.label(group.text, group.label),
+      builtInKey: group.text ? null : group.label,
+      topics: [],
+    }));
+    const byModule = new Map(sections.map((s) => [s.id, s]));
+
+    for (const topic of topics) {
+      const module = this.navigation.moduleOf(topic.route);
+      let section = module
+        ? byModule.get(`module:${module.key}`)
+        : sections.find((s) => s.builtInKey === topic.groupKey);
+      if (!section) {
+        section = { id: `group:${topic.groupKey}`, title: this.i18n.t(topic.groupKey), builtInKey: topic.groupKey, topics: [] };
+        sections.push(section);
+      }
+      section.topics.push(topic);
+    }
+
+    return sections.filter((s) => s.topics.length > 0).map(({ id, title, topics: held }) => ({ id, title, topics: held }));
+  }
+
+  /** The name printed in the PDF: the client's name with the built-in one in brackets when they differ. */
+  private printedName(topic: HelpTopic): string {
+    const builtIn = this.i18n.t(topic.titleKey);
+    const shown = this.name(topic);
+    return shown === builtIn ? builtIn : `${shown} (${builtIn})`;
+  }
 
   toggle(route: string): void {
     this.expanded.set(this.expanded() === route ? '' : route);
@@ -157,18 +199,16 @@ export class ManualComponent {
     this.exporting.set(true);
     try {
       const lang = this.i18n.lang();
-      const groups: ManualGroupRequest[] = helpGroupsInOrder()
-        .map((groupKey) => ({
-          title: this.i18n.t(groupKey),
-          topics: HELP_TOPICS.filter((t) => t.groupKey === groupKey).map((t) => ({
-            route: t.route,
-            title: this.i18n.t(t.titleKey),
-            summary: tr(t.summary, lang),
-            steps: t.steps.map((s) => ({ label: tr(s.label, lang), detail: tr(s.detail, lang) })),
-            usage: t.usage.map((u) => tr(u, lang)),
-          })),
-        }))
-        .filter((g) => g.topics.length > 0);
+      const groups: ManualGroupRequest[] = this.arrange(HELP_TOPICS).map((section) => ({
+        title: section.title,
+        topics: section.topics.map((t) => ({
+          route: t.route,
+          title: this.printedName(t),
+          summary: tr(t.summary, lang),
+          steps: t.steps.map((s) => ({ label: tr(s.label, lang), detail: tr(s.detail, lang) })),
+          usage: t.usage.map((u) => tr(u, lang)),
+        })),
+      }));
       await this.exportsApi.manualPdf({ language: lang, groups });
     } finally {
       this.exporting.set(false);

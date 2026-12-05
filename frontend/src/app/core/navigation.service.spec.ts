@@ -108,4 +108,29 @@ describe('NavigationService', () => {
     expect(new Set(pageKeys).size).toBe(pageKeys.length);
     expect(PAGE_CATALOGUE.every((p) => groupKeys.has(p.group))).toBeTrue();
   });
+
+  it('names a page as the client’s menu names it, and leaves a built-in name alone', () => {
+    const { service, http } = signIn();
+
+    http.expectOne((r) => r.url.endsWith('/navigation')).flush({
+      viewCode: 'who', viewVersion: 1,
+      groups: [{
+        key: 'custom-1', labelKey: null, label: { en: 'Failure Analysis', ar: null, fr: null },
+        items: [
+          { page: 'fmea', labelKey: 'nav.fmea', label: { en: 'FMEA Register', ar: null, fr: null } },
+          { page: 'nonconformances', labelKey: 'menu.who.page.nonconformances' },
+          { page: 'risks', labelKey: 'nav.risks' },
+        ],
+      }],
+    } as NavigationMenu);
+
+    expect(service.clientPageName('/fmea')).toBe('FMEA Register');
+    expect(service.clientPageName('/nonconformances')).toBe('Occurrence Management');
+    expect(service.clientPageName('/risks')).toBeNull();
+    expect(service.clientPageName('/incidents')).toBeNull();
+    expect(service.pageName('/fmea', 'nav.fmea')).toBe('FMEA Register');
+    expect(service.pageName('/incidents', 'nav.incidents')).toBe('Incidents');
+    expect(service.moduleOf('/fmea')?.key).toBe('custom-1');
+    expect(service.moduleOf('/incidents')).toBeUndefined();
+  });
 });

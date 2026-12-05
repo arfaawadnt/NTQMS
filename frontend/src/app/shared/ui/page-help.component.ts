@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18nService } from '../../core/i18n.service';
 import { HelpService } from '../../core/help/help.service';
+import { NavigationService } from '../../core/navigation.service';
 import { DrawerComponent } from './drawer.component';
 import { HelpBodyComponent } from './help-body.component';
 
@@ -37,9 +38,10 @@ import { HelpBodyComponent } from './help-body.component';
 export class PageHelpComponent {
   readonly help = inject(HelpService);
   readonly i18n = inject(I18nService);
+  private readonly navigation = inject(NavigationService);
 
   title(): string {
     const t = this.help.topic();
-    return t ? `${this.i18n.t(t.titleKey)} — ${this.i18n.t('help.title')}` : this.i18n.t('help.title');
+    return t ? `${this.navigation.pageName(t.route, t.titleKey)} — ${this.i18n.t('help.title')}` : this.i18n.t('help.title');
   }
 }

@@ -4,6 +4,8 @@ import { firstValueFrom } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RolesApiService } from '../../core/api/roles-api.service';
 import { I18nService } from '../../core/i18n.service';
+import { NavigationService } from '../../core/navigation.service';
+import { PAGE_CATALOGUE } from '../../core/page-catalogue';
 import { PermissionsService } from '../../core/permissions.service';
 import { TextPromptService } from '../../core/text-prompt.service';
 import { PermissionCatalog, PermissionModule, RoleDetail, RoleSummary } from '../../core/models';
@@ -12,6 +14,19 @@ import { DrawerComponent } from '../../shared/ui/drawer.component';
 import { StatusPillComponent } from '../../shared/ui/status-pill.component';
 import { ExportColumn, ExportMenuComponent } from '../../shared/ui/export-menu.component';
 import { ListStat } from '../../shared/ui/list-stats.component';
+
+/** Permission modules that guard one menu page under a different key than the page's own. */
+const PAGE_OF_MODULE: Readonly<Record<string, string>> = {
+  nc: 'nonconformances',
+  objectives: 'quality-objectives',
+  reviews: 'management-reviews',
+  'monitoring-points': 'monitoring',
+  'test-authorizations': 'authorizations',
+  'environment-of-care': 'eoc',
+};
+
+/** Route of each menu page, by page key. */
+const PAGE_PATHS = new Map<string, string>(PAGE_CATALOGUE.map((p) => [p.page, p.path]));
 
 /**
  * Roles & privileges administration: the tenant composes named roles over the
@@ -118,7 +133,7 @@ import { ListStat } from '../../shared/ui/list-stats.component';
                 <tbody>
                   @for (m of group.modules; track m.key) {
                     <tr>
-                      <td class="mod-col">{{ i18n.t(m.nameKey) }}</td>
+                      <td class="mod-col">{{ moduleName(m) }}</td>
                       @for (a of actions(); track a) {
                         <td class="cell">
                           @if (m.actions.includes(a)) {
@@ -126,7 +141,7 @@ import { ListStat } from '../../shared/ui/list-stats.component';
                                    [checked]="isGranted(m.key, a)"
                                    [disabled]="!perms.can('roles.manage')"
                                    (change)="toggle(m.key, a, $event)"
-                                   [attr.aria-label]="i18n.t(m.nameKey) + ' — ' + i18n.t('perm.action.' + a)" />
+                                   [attr.aria-label]="moduleName(m) + ' — ' + i18n.t('perm.action.' + a)" />
                           }
                         </td>
                       }
@@ -168,6 +183,7 @@ import { ListStat } from '../../shared/ui/list-stats.component';
 export class RolesComponent implements OnInit {
   readonly i18n = inject(I18nService);
   readonly perms = inject(PermissionsService);
+  private readonly navigation = inject(NavigationService);
   private readonly api = inject(RolesApiService);
   private readonly fb = inject(FormBuilder);
   private readonly prompts = inject(TextPromptService);
@@ -200,6 +216,18 @@ export class RolesComponent implements OnInit {
   private readonly grantedKeys = signal<Set<string>>(new Set());
 
   readonly actions = computed(() => this.catalog()?.actions ?? []);
+
+  /**
+   * A permission module's name. A module that guards exactly one menu page takes
+   * the name this client's menu gives that page, with the built-in name kept in
+   * brackets so the matrix still reads against the standard documentation.
+   */
+  moduleName(module: PermissionModule): string {
+    const builtIn = this.i18n.t(module.nameKey);
+    const path = PAGE_PATHS.get(PAGE_OF_MODULE[module.key] ?? module.key);
+    const clientName = path ? this.navigation.clientPageName(path) : null;
+    return clientName && clientName !== builtIn ? `${clientName} (${builtIn})` : builtIn;
+  }
 
   readonly groupedModules = computed(() => {
     const modules = this.catalog()?.modules ?? [];

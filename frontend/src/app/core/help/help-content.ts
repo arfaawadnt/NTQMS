@@ -1375,12 +1375,3 @@ export function helpTopicForUrl(url: string): HelpTopic | undefined {
   const clean = url.split('?')[0].split('#')[0].replace(/^\//, '');
   return TOPIC_BY_SEGMENT.get(clean) ?? TOPIC_BY_SEGMENT.get(clean.split('/')[0]);
 }
-
-/** Distinct group keys in sidebar order, for the User Manual’s section list. */
-export function helpGroupsInOrder(): string[] {
-  const seen: string[] = [];
-  for (const t of HELP_TOPICS) {
-    if (!seen.includes(t.groupKey)) { seen.push(t.groupKey); }
-  }
-  return seen;
-}
