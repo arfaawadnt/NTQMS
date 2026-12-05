@@ -2,7 +2,7 @@
 
 | Field | Value |
 | ----- | ----- |
-| Document ID | OQR-NTQMS-026 (rev 0 — 2026-12-05) |
+| Document ID | OQR-NTQMS-026 (rev 1 — 2026-12-05; rev 1 adds the browser dry run in §6) |
 | Protocol | REVAL-NTQMS-004 (doc 25), Parts B and C |
 | Build | branch `feature/menu-views` at `79ce523` (= `origin/dev`), clean working tree for the suite run in §1; `MenuViewEndpointTests` was added afterwards and is in the same commit as this record |
 | Environment | Engineering workstation (Windows Server 2022). **Throwaway** PostgreSQL 17.2 at `127.0.0.1:55432` (data directory `E:\pg-verify`), non-superuser owner, full migration chain applied from empty to three fresh databases (suites; live run A; live run B). API run from source on `127.0.0.1:5099`. The production database and instance and the test instance (`:5080`) on the same host were **not touched**. All three databases were dropped and the server stopped after the run. |
@@ -75,11 +75,37 @@ view is refused `MNV-021`; a saved arrangement changes one client's menu and not
 revision is refused `MNV-409`, hiding Users is refused `MNV-033`, a reset without a reason is
 refused 400, and a reset restores the page.
 
+## 6. Rev 1 — browser dry run (engineering, 2026-12-05)
+
+Build `9769a0a`. A fourth fresh throwaway database (`qams_ui`, full migration chain from empty),
+API from source on `127.0.0.1:5099`, SPA dev server on `localhost:4311` proxied to that API,
+Chromium-based browser pane at 1024 × 768. Two clients provisioned by API: `alpha-lab` (NT
+Standard) and `who-lab` (WHO). Credentials generated for the run and deleted afterwards; database
+dropped and servers stopped.
+
+| OQ | Observed in the browser |
+| -- | ----------------------- |
+| OQ-MNV-02 | Menu Views page lists NT Standard (9 modules / 63 pages / 1 client), GAHAR (11 / 63 / 0), ISO 15189 (7 / 57 / 0), WHO (14 / 58 / 1), each tagged "Built-in". "Show layout" on GAHAR shows its eleven modules under the view's own names (for example "Quality & Performance Improvement (QPI)" holding "Incident Reporting (OVR) & Sentinel Events", "Corrective & Preventive Actions"); no raw key text. The layouts were read in English only. |
+| OQ-MNV-03 (UI half) | Tenants page shows each client's view in a selector (NT Standard / GAHAR / ISO 15189 / WHO) and a "Menu & naming" link. Changing a view **from the selector was not exercised** in the browser. |
+| OQ-MNV-04 | Designer for Alpha Lab opened "As shipped" with nine modules. Added a module, named it "Failure Analysis" / "تحليل الإخفاق"; renamed FMEA to "FMEA Register" and moved it into the new module (the module appears in the "Move to…" list under its new name); hid Mortality & Morbidity (listed under "Hidden pages"). "Save menu" was disabled until a reason was typed; save → "Menu saved. The client's users see it the next time they open the application." Signed in as the Alpha Lab administrator: sidebar ends with the module "FAILURE ANALYSIS" holding "FMEA Register"; no Mortality Review link. Tenants page then tags Alpha Lab "Customised". The second client's sidebar was **not opened** in the browser (covered by the API run and `MenuViewEndpointTests`). |
+| OQ-MNV-05 (UI half) | Users and Roles & Privileges rows show "Always shown" in place of a Hide button, with the explanation text. The unnamed-module block was not exercised in the browser. |
+| OQ-MNV-06 | With the designer open, a competing save was made through the API. A further change saved from the open designer was refused with the banner "This client's menu was changed by someone else since it was opened. Reload it and apply the change again."; the draft was kept and tagged "Unsaved changes". |
+| OQ-MNV-07 | "Reset to view" with a reason → "Menu reset to the view."; designer back to nine modules, "As shipped", no hidden pages. Audit trail for the run (superuser read with the RLS bypass), sequences 3–8: `ClientMenuViewAssigned` ×2, `ClientMenuCustomized` revisions 1, 2, 3 with their reasons, `ClientMenuReset` revision 4 with its reason; every entry's `prev_hash` equals the previous entry's `entry_hash`. **This closes D-3.** |
+| OQ-MNV-08 | As the Alpha Lab administrator: `/fmea` heading "FMEA Register"; help panel title "FMEA Register — Page Help"; User Manual shows a "Failure Analysis" section holding "FMEA Register", sections in sidebar order, 64 / 64 topics, and the search "fmea register" returns that one topic. After renaming Complaints to "Client Concerns" / "ملاحظات العملاء" (API save): sidebar "Client Concerns"; Roles privilege matrix row "Client Concerns (Complaints)" and no other bracketed row. **Not exercised:** a record screen keeping its title (no records in the run) and the PDF export. |
+| Arabic (RTL) | Designer in Arabic: `dir=rtl`, no horizontal overflow, all labels translated, the new module shown under its Arabic name. Client side in Arabic: `/complaints` heading and sidebar item "ملاحظات العملاء"; last module "تحليل الإخفاق". **Observation B-1:** the stale-save refusal is shown in English inside the Arabic interface, because the text comes from the server. French was not opened. |
+
+Browser console during the run: HTTP 401 entries from sign-in and sign-out transitions, one 422
+(the deliberate stale save) and one 429 (sign-in rate limit after a mistyped attempt); no script
+errors.
+
+**Observation B-2.** The privilege matrix has no FMEA row of its own, so renaming FMEA does not
+show there; the Complaints rename was used to exercise URS-164 (e).
+
 ## 5. Deviations
 
 | # | Deviation | Disposition |
 | - | --------- | ----------- |
 | D-1 | `StartupSeedingResilienceTests` fails on this host (port 5433 occupied by another PostgreSQL). | Environmental, pre-existing, unrelated to this change (same as doc 24 D-1). Re-run on a host where 5433 is free. |
-| D-2 | No browser execution: the Menu Views page, the Tenants view selector, the menu designer (including Arabic / RTL) and the renamed headings, help, manual and privilege matrix were not opened in a browser. | Open — QA executes OQ-MNV-01…08 in the UI. Not to be reported as verified. |
-| D-3 | The `ClientMenuReset` audit-trail entry was not observed (API stopped before the outbox processor ran). The event was in the outbox, and the two earlier events were observed in the chain. | Open — QA confirms in OQ-MNV-07. |
+| D-2 | Rev 0 had no browser execution. Rev 1 (§6) exercised the screens in a browser as an engineering dry run. Still not exercised in a browser: changing a view from the Tenants selector, the second client's sidebar, the unnamed-module block, a record screen's title, the PDF export, French, and OQ-MNV-01 with a restricted user. | Partly closed by §6 — QA still executes OQ-MNV-01…08. |
+| D-3 | In rev 0 the `ClientMenuReset` audit-trail entry was not observed (API stopped before the outbox processor ran). | Closed in rev 1: observed at sequence 8, chained (§6, OQ-MNV-07). QA still confirms in OQ-MNV-07. |
 | D-4 | The Karma run and the production build were executed at the same tree as `79ce523` before it was committed, not re-run after the commit. No frontend file changed in between. | Informational. |

@@ -78,7 +78,7 @@ own client.
 | O-3 | `MNV-409` (stale revision) is returned as **HTTP 422**, not 409: the error mapper gives 409 only to state-transition and database-concurrency exceptions. The refusal itself and its message are correct. | Engineering — decide whether to map it to 409 |
 | O-4 | A new shared view (for example JCI or CAP) still requires a code change; only per-client arrangements are data. | Product owner |
 | O-5 | The Tenants page does not warn that moving a customised client to another view discards its arrangement (URS-163). | Engineering |
-| O-6 | The designer, the Menu Views page and the renamed headings were **not exercised in a browser** by engineering, and the Arabic (RTL) layout of the designer was not checked. Evidence for the screens is Karma only. | QA — OQ-MNV-04…08 are UI cases |
+| O-6 | The screens were exercised in a browser by engineering as a dry run, in English and Arabic (doc 26 §6). Not exercised: changing a view from the Tenants selector, a record screen's title, the PDF export, French, and a restricted user's menu. The stale-save refusal is shown in English in the Arabic interface (server text). | QA — OQ-MNV-01…08 |
 | O-7 | Privilege-matrix rows for Analytical Quality and Proficiency Testing guard several pages each and keep their built-in names (URS-164 e). A page hidden from a client's menu keeps its User Manual topic under its built-in name. | Accepted limitation — QA to confirm |
 | O-8 | IQ numbering: `IQ-35` is used by both doc 20 and doc 23. This delta uses `IQ-36`; the earlier clash is left as found. | QA document control |
 
@@ -123,7 +123,7 @@ languages, and the platform administrator can arrange and name one client's menu
 reason, optimistic concurrency and an audit-trail event for every change. The menu remains
 presentation only: no permission key or permission check changed. Engineering verification is
 green except one pre-existing environment-dependent functional test (doc 26 §5, D-1). The screens
-were not exercised in a browser by engineering (O-6). QA execution of IQ-36 and OQ-MNV-01…08 on a
+were exercised in a browser by engineering as a dry run only (O-6; doc 26 §6). QA execution of IQ-36 and OQ-MNV-01…08 on a
 qualified environment remains open, as do the open points O-1…O-8; DOC-001 and SEC-001 are
 unaffected.
 
