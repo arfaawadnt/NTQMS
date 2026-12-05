@@ -119,6 +119,7 @@ MethodComparisonsController.Signatures
 MonitoringPointsController.GetById
 MonitoringPointsController.List
 MonitoringPointsController.RecordReading
+NavigationController.Mine
 NonconformancesController.CompleteAction
 NonconformancesController.GetById
 NonconformancesController.List

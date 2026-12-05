@@ -1,0 +1,95 @@
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { catchError, of } from 'rxjs';
+import { NavigationApiService } from './api/navigation-api.service';
+import { AuthService } from './auth.service';
+import { NavigationMenu } from './models';
+import { PAGE_CATALOGUE, PAGE_GROUPS, PageEntry } from './page-catalogue';
+import { PermissionsService } from './permissions.service';
+
+/** One sidebar destination: route, i18n label key, and its descriptive icon. */
+export interface NavItem {
+  path: string;
+  label: string;
+  icon: string;
+}
+
+/** A collapsible sidebar group. */
+export interface NavGroup {
+  key: string;
+  label: string;
+  items: NavItem[];
+}
+
+/**
+ * The tenant user's sidebar, resolved from the menu view the server assigns to
+ * their client (`GET /navigation`). The server decides which modules exist, what
+ * they hold and in which order; this service only attaches the route and icon
+ * each page key maps to in the SPA's own catalogue.
+ *
+ * The menu is presentation, never a security boundary — a page absent from it
+ * is hidden, not protected; the server enforces permissions on every call.
+ *
+ * If the menu cannot be fetched the sidebar falls back to the built-in NT
+ * Standard arrangement filtered by the user's privileges, so a failed request
+ * never leaves the application without navigation.
+ */
+@Injectable({ providedIn: 'root' })
+export class NavigationService {
+  private readonly api = inject(NavigationApiService);
+  private readonly auth = inject(AuthService);
+  private readonly perms = inject(PermissionsService);
+
+  private readonly menu = signal<NavigationMenu | null>(null);
+
+  private readonly pages = new Map<string, PageEntry>(PAGE_CATALOGUE.map((p) => [p.page, p]));
+
+  /** The sidebar groups to draw; empty groups are never returned. */
+  readonly groups = computed<NavGroup[]>(() => {
+    const menu = this.menu();
+    return (menu ? this.fromServer(menu) : this.standard()).filter((g) => g.items.length > 0);
+  });
+
+  constructor() {
+    effect(() => {
+      if (!this.auth.isAuthenticated()) {
+        this.menu.set(null);
+        return;
+      }
+
+      if (this.perms.isPlatformAdmin()) {
+        return; // The control plane has its own fixed menu; no tenant view applies.
+      }
+
+      this.api.mine()
+        .pipe(catchError(() => of(null)))
+        .subscribe((menu) => this.menu.set(menu));
+    });
+  }
+
+  /**
+   * Maps the server's menu onto routes and icons. A page key this build does not
+   * know (the server is newer than the cached SPA) is skipped rather than drawn
+   * as a dead link.
+   */
+  private fromServer(menu: NavigationMenu): NavGroup[] {
+    return menu.groups.map((group) => ({
+      key: group.key,
+      label: group.labelKey,
+      items: group.items.flatMap((item) => {
+        const page = this.pages.get(item.page);
+        return page ? [{ path: page.path, label: item.labelKey, icon: page.icon }] : [];
+      }),
+    }));
+  }
+
+  /** The built-in NT Standard arrangement, gated by the user's own privileges. */
+  private standard(): NavGroup[] {
+    return PAGE_GROUPS.map((group) => ({
+      key: group.key,
+      label: group.label,
+      items: PAGE_CATALOGUE
+        .filter((p) => p.group === group.key && (!p.permission || this.perms.can(p.permission)))
+        .map((p) => ({ path: p.path, label: p.label, icon: p.icon })),
+    }));
+  }
+}

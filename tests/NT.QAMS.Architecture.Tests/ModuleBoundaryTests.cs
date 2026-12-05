@@ -26,7 +26,7 @@ public class ModuleBoundaryTests
         "AnalyticalQuality", "AuditManagement", "Competency", "ComplianceLedger",
         "DocumentControl", "Equipment", "Facility", "Files", "IdentityAccess",
         "Improvement", "Notifications", "Organization", "Records", "Reporting",
-        "RiskGovernance", "Sla", "SupplierQuality", "Tenancy",
+        "RiskGovernance", "Sla", "SupplierQuality", "Tenancy", "Navigation",
         // HQMS hospital contexts (feature/hqms-hospital-modules)
         "Accreditation", "Committees", "Credentialing", "EnvironmentOfCare",
         "IncidentReporting", "InfectionControl", "Integration", "MortalityReview",

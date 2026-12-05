@@ -3,9 +3,12 @@ namespace NT.QAMS.Contracts.Tenancy;
 /// <summary>
 /// Request to provision a new tenant (control-plane operation), including the
 /// tenant administrator's initial credentials — created atomically with the tenant.
+/// <c>MenuViewCode</c> names the menu view the client starts on; omitted, the
+/// client is on NT Standard.
 /// </summary>
 public sealed record ProvisionTenantRequest(
-    string Identifier, string Name, string AdminEmail, string AdminDisplayName, string AdminPassword);
+    string Identifier, string Name, string AdminEmail, string AdminDisplayName, string AdminPassword,
+    string? MenuViewCode = null);
 
 /// <summary>Per-tenant security policy: whether privileged users must enrol MFA (F-04).</summary>
 public sealed record TenantMfaPolicyDto(bool RequireMfaForPrivilegedRoles);
@@ -19,7 +22,9 @@ public sealed record TenantDto(
     string Identifier,
     string Name,
     string Status,
-    DateTimeOffset CreatedAtUtc);
+    DateTimeOffset CreatedAtUtc,
+    string MenuViewCode,
+    string MenuViewName);
 
 /// <summary>
 /// Public, pre-authentication branding for a laboratory's own sign-in address.

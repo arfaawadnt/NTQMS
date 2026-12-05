@@ -3,8 +3,10 @@ using Microsoft.EntityFrameworkCore;
 using NT.QAMS.Application.Abstractions;
 using NT.QAMS.Application.Authorization;
 using NT.QAMS.Application.IdentityAccess;
+using NT.QAMS.Application.Navigation;
 using NT.QAMS.Application.Organization;
 using NT.QAMS.Domain.IdentityAccess;
+using NT.QAMS.Domain.Navigation;
 using NT.QAMS.Domain.Tenancy;
 using NT.QAMS.SharedKernel.Primitives;
 
@@ -17,7 +19,8 @@ namespace NT.QAMS.Application.Tenancy.Commands;
 [RequireRole(NT.QAMS.Domain.IdentityAccess.UserRole.PlatformAdmin)]
 public sealed record ProvisionTenantCommand(
     string Identifier, string Name,
-    string AdminEmail, string AdminDisplayName, string AdminPassword) : ICommand<Guid>;
+    string AdminEmail, string AdminDisplayName, string AdminPassword,
+    string? MenuViewCode = null) : ICommand<Guid>;
 
 public sealed class ProvisionTenantValidator : AbstractValidator<ProvisionTenantCommand>
 {
@@ -28,6 +31,7 @@ public sealed class ProvisionTenantValidator : AbstractValidator<ProvisionTenant
         RuleFor(x => x.AdminEmail).NotEmpty().EmailAddress().MaximumLength(320);
         RuleFor(x => x.AdminDisplayName).NotEmpty().MaximumLength(150);
         RuleFor(x => x.AdminPassword).StrongPassword();
+        RuleFor(x => x.MenuViewCode).MaximumLength(MenuView.MaxCodeLength);
     }
 }
 
@@ -59,6 +63,13 @@ public sealed class ProvisionTenantHandler(IAppDbContext db, IPasswordHasher has
 
         db.Tenants.Add(tenant);
         db.Users.Add(admin);
+
+        // The menu view the client starts on. Without one the client is on NT
+        // Standard, which needs no record.
+        if (!string.IsNullOrWhiteSpace(command.MenuViewCode))
+        {
+            await MenuViewLookup.AssignInitialAsync(db, tenant.Id, command.MenuViewCode, cancellationToken);
+        }
 
         // The tenant's starter roles, seeded in the same transaction, and the
         // first administrator placed on the full-access one so the privilege

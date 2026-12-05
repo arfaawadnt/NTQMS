@@ -30,6 +30,11 @@ export const routes: Routes = [
         canActivate: [platformOnlyGuard],
         loadComponent: () => import('./features/platform/tenants.component').then((m) => m.TenantsComponent),
       },
+      {
+        path: 'platform/menu-views',
+        canActivate: [platformOnlyGuard],
+        loadComponent: () => import('./features/platform/menu-views.component').then((m) => m.MenuViewsComponent),
+      },
       // Tenant modules — lab users only (platform admins are redirected to the control plane).
       {
         path: '',

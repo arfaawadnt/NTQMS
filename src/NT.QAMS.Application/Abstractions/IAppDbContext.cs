@@ -16,6 +16,7 @@ using NT.QAMS.Domain.IncidentReporting;
 using NT.QAMS.Domain.InfectionControl;
 using NT.QAMS.Domain.Integration;
 using NT.QAMS.Domain.MortalityReview;
+using NT.QAMS.Domain.Navigation;
 using MortalityReviewAggregate = NT.QAMS.Domain.MortalityReview.MortalityReview;
 using NT.QAMS.Domain.Improvement;
 using NT.QAMS.Domain.Notifications;
@@ -42,6 +43,8 @@ namespace NT.QAMS.Application.Abstractions;
 public interface IAppDbContext
 {
     DbSet<Tenant> Tenants { get; }
+    DbSet<MenuView> MenuViews { get; }
+    DbSet<TenantNavigation> TenantNavigations { get; }
     DbSet<UserAccount> Users { get; }
     DbSet<Role> Roles { get; }
     DbSet<PasswordHistoryEntry> PasswordHistory { get; }

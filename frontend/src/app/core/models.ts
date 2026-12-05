@@ -1268,6 +1268,41 @@ export interface MyPrivileges {
   pinConfigured: boolean;
 }
 
+/** One page offered to the user in their menu; the SPA resolves route and icon from `page`. */
+export interface NavigationMenuItem {
+  page: string;
+  labelKey: string;
+}
+
+/** One module of the user's menu with the pages they are offered in it. */
+export interface NavigationMenuGroup {
+  key: string;
+  labelKey: string;
+  items: NavigationMenuItem[];
+}
+
+/**
+ * The user's effective menu (`GET /navigation`): their client's menu view, already
+ * filtered by the server to the pages their role is offered.
+ */
+export interface NavigationMenu {
+  viewCode: string;
+  viewVersion: number;
+  groups: NavigationMenuGroup[];
+}
+
+/** A menu view as the control plane lists it: its whole arrangement, unfiltered by any role. */
+export interface MenuView {
+  id: string;
+  code: string;
+  name: string;
+  isSystem: boolean;
+  version: number;
+  /** Clients on this view; for NT Standard this includes clients never assigned one. */
+  assignedClients: number;
+  groups: NavigationMenuGroup[];
+}
+
 /** Lightweight directory entry for user pickers. */
 export interface UserDirectoryEntry { id: string; displayName: string; role: string; }
 
@@ -1312,6 +1347,9 @@ export interface Tenant {
   name: string;
   status: string;
   createdAtUtc: string;
+  /** Code and name of the menu view the client is on (NT Standard when none was assigned). */
+  menuViewCode: string;
+  menuViewName: string;
 }
 
 /** Provisions a tenant together with its first tenant administrator (atomic). */
@@ -1321,6 +1359,8 @@ export interface ProvisionTenantRequest {
   adminEmail: string;
   adminDisplayName: string;
   adminPassword: string;
+  /** Menu view the client starts on; omitted = NT Standard. */
+  menuViewCode?: string;
 }
 
 // ── Audit Management ─────────────────────────────────────────────────────────

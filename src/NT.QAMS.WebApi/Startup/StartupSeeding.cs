@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using NT.QAMS.Application.Abstractions;
 using NT.QAMS.Application.Authorization;
+using NT.QAMS.Application.Navigation;
 using NT.QAMS.Application.Organization;
 using NT.QAMS.Domain.IdentityAccess;
 using NT.QAMS.Infrastructure.Persistence;
@@ -56,6 +57,24 @@ public static class StartupSeeding
         await BootstrapPlatformAdminAsync(services, configuration, cancellationToken);
         await BackfillStarterListOfValuesAsync(services, cancellationToken);
         await BackfillRolesAndAssignmentsAsync(services, cancellationToken);
+        await SeedSystemMenuViewsAsync(services, cancellationToken);
+    }
+
+    /// <summary>
+    /// Creates or re-synchronises the menu views the platform ships, so a release
+    /// that adds a page reaches the standard menu without a data fix. Control-plane
+    /// data (saas schema, no tenant), so no RLS elevation is involved.
+    /// </summary>
+    private static async Task SeedSystemMenuViewsAsync(
+        IServiceProvider services, CancellationToken cancellationToken)
+    {
+        using var scope = services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        if (await SystemMenuViews.SeedAsync(db, cancellationToken))
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
     }
 
     /// <summary>

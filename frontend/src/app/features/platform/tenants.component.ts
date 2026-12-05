@@ -5,7 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { TenantsApiService } from '../../core/api/tenants-api.service';
 import { I18nService } from '../../core/i18n.service';
-import { Tenant } from '../../core/models';
+import { MenuView, Tenant } from '../../core/models';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 import { DrawerComponent } from '../../shared/ui/drawer.component';
 import { StatusPillComponent } from '../../shared/ui/status-pill.component';
@@ -49,6 +49,13 @@ import { StatusPillComponent } from '../../shared/ui/status-pill.component';
             <label>{{ i18n.t('tenants.adminPassword') }}</label>
             <input formControlName="adminPassword" type="text" [placeholder]="i18n.t('users.passwordHint')" />
           </div>
+          <div>
+            <label for="tenant-menu-view">{{ i18n.t('tenants.menuView') }}</label>
+            <select id="tenant-menu-view" formControlName="menuViewCode">
+              @for (v of menuViews(); track v.code) { <option [value]="v.code">{{ v.name }}</option> }
+            </select>
+            <div class="hint">{{ i18n.t('tenants.menuViewHelp') }}</div>
+          </div>
         </div>
         <div class="row">
           <button type="submit" [disabled]="form.invalid || loading()">{{ i18n.t('tenants.provision') }}</button>
@@ -64,6 +71,12 @@ import { StatusPillComponent } from '../../shared/ui/status-pill.component';
       </div>
     }
 
+    @if (viewChanged()) {
+      <div class="card ok-note">
+        {{ i18n.t('tenants.menuViewChanged') }} <b>{{ viewChanged() }}</b>
+      </div>
+    }
+
     @if (loading() && tenants().length === 0) {
       <p class="muted">{{ i18n.t('common.loading') }}</p>
     } @else if (tenants().length === 0) {
@@ -74,7 +87,8 @@ import { StatusPillComponent } from '../../shared/ui/status-pill.component';
         <table>
           <thead><tr>
             <th>{{ i18n.t('tenants.identifier') }}</th><th>{{ i18n.t('tenants.name') }}</th>
-            <th>{{ i18n.t('nc.status') }}</th><th>{{ i18n.t('tenants.created') }}</th>
+            <th>{{ i18n.t('nc.status') }}</th><th>{{ i18n.t('tenants.menuView') }}</th>
+            <th>{{ i18n.t('tenants.created') }}</th>
           </tr></thead>
           <tbody>
             @for (t of tenants(); track t.id) {
@@ -82,6 +96,15 @@ import { StatusPillComponent } from '../../shared/ui/status-pill.component';
                 <td class="code">{{ t.identifier }}</td>
                 <td>{{ t.name }}</td>
                 <td><qams-status-pill [status]="t.status" /></td>
+                <td>
+                  <select class="view-select" [attr.aria-label]="i18n.t('tenants.menuView') + ' — ' + t.name"
+                          [value]="t.menuViewCode" [disabled]="loading()"
+                          (change)="assignMenuView(t, $any($event.target).value)">
+                    @for (v of menuViews(); track v.code) {
+                      <option [value]="v.code" [selected]="v.code === t.menuViewCode">{{ v.name }}</option>
+                    }
+                  </select>
+                </td>
                 <td>{{ t.createdAtUtc | date:'medium' }}</td>
               </tr>
             }
@@ -99,6 +122,7 @@ import { StatusPillComponent } from '../../shared/ui/status-pill.component';
       background: rgba(24, 128, 56, .08); border-color: rgba(24, 128, 56, .3);
     }
     button { width: auto; }
+    .view-select { width: auto; min-width: 9rem; }
   `]
 })
 export class TenantsComponent implements OnInit {
@@ -112,6 +136,13 @@ export class TenantsComponent implements OnInit {
   readonly showForm = signal(false);
   /** Identifier of the most recently provisioned tenant (confirmation note). */
   readonly provisioned = signal('');
+  /** The menu views a client can be put on. */
+  readonly menuViews = signal<MenuView[]>([]);
+  /** "Client → view" of the most recent menu-view change (confirmation note). */
+  readonly viewChanged = signal('');
+
+  /** The view a new client starts on unless another is picked. */
+  private static readonly standardView = 'nt-standard';
 
   readonly form = this.fb.nonNullable.group({
     identifier: ['', [Validators.required, Validators.pattern(/^[a-z0-9][a-z0-9-]{1,62}$/)]],
@@ -119,6 +150,7 @@ export class TenantsComponent implements OnInit {
     adminEmail: ['', [Validators.required, Validators.email]],
     adminDisplayName: ['', [Validators.required, Validators.maxLength(200)]],
     adminPassword: ['', [Validators.required, Validators.minLength(10)]],
+    menuViewCode: [TenantsComponent.standardView, [Validators.required]],
   });
 
   ngOnInit(): void { void this.load(); }
@@ -127,6 +159,7 @@ export class TenantsComponent implements OnInit {
     this.loading.set(true);
     this.error.set('');
     try {
+      this.menuViews.set(await firstValueFrom(this.api.menuViews()));
       this.tenants.set(await firstValueFrom(this.api.list()));
     } catch (err) {
       this.error.set(this.describe(err));
@@ -146,6 +179,25 @@ export class TenantsComponent implements OnInit {
       this.cancel();
       await this.load();
     } catch (err) {
+      this.error.set(this.describe(err));
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  /** Moves a client to another menu view; the list is reloaded either way so the row shows the truth. */
+  async assignMenuView(tenant: Tenant, menuViewCode: string): Promise<void> {
+    if (menuViewCode === tenant.menuViewCode) { return; }
+    this.loading.set(true);
+    this.error.set('');
+    this.viewChanged.set('');
+    try {
+      await firstValueFrom(this.api.assignMenuView(tenant.id, menuViewCode));
+      const view = this.menuViews().find((v) => v.code === menuViewCode);
+      this.viewChanged.set(`${tenant.name} → ${view?.name ?? menuViewCode}`);
+      await this.load();
+    } catch (err) {
+      await this.load();
       this.error.set(this.describe(err));
     } finally {
       this.loading.set(false);

@@ -136,6 +136,7 @@ GET /api/mortality-review/complications/{id}
 GET /api/mortality-review/rates
 GET /api/mortality-review/reviews
 GET /api/mortality-review/reviews/{id}
+GET /api/navigation
 GET /api/nonconformances
 GET /api/nonconformances/{id}
 GET /api/nonconformances/{id}/signatures
@@ -151,6 +152,7 @@ GET /api/outlier-screenings/{id}/signatures
 GET /api/patient-safety/events
 GET /api/patient-safety/events/{id}
 GET /api/patient-safety/rates
+GET /api/platform/menu-views
 GET /api/precision-studies
 GET /api/precision-studies/{id}
 GET /api/precision-studies/{id}/signatures
@@ -325,6 +327,7 @@ GET /api/v{version}/mortality-review/complications/{id}
 GET /api/v{version}/mortality-review/rates
 GET /api/v{version}/mortality-review/reviews
 GET /api/v{version}/mortality-review/reviews/{id}
+GET /api/v{version}/navigation
 GET /api/v{version}/nonconformances
 GET /api/v{version}/nonconformances/{id}
 GET /api/v{version}/nonconformances/{id}/signatures
@@ -340,6 +343,7 @@ GET /api/v{version}/outlier-screenings/{id}/signatures
 GET /api/v{version}/patient-safety/events
 GET /api/v{version}/patient-safety/events/{id}
 GET /api/v{version}/patient-safety/rates
+GET /api/v{version}/platform/menu-views
 GET /api/v{version}/precision-studies
 GET /api/v{version}/precision-studies/{id}
 GET /api/v{version}/precision-studies/{id}/signatures
@@ -1052,6 +1056,7 @@ PUT /api/roles/{id}
 PUT /api/roles/{id}/permissions
 PUT /api/sigma-assessments/{id}
 PUT /api/tenant-settings/mfa-policy
+PUT /api/tenants/{id}/menu-view
 PUT /api/training/courses/{id}
 PUT /api/users/{id}/assigned-role
 PUT /api/users/{id}/language
@@ -1068,6 +1073,7 @@ PUT /api/v{version}/roles/{id}
 PUT /api/v{version}/roles/{id}/permissions
 PUT /api/v{version}/sigma-assessments/{id}
 PUT /api/v{version}/tenant-settings/mfa-policy
+PUT /api/v{version}/tenants/{id}/menu-view
 PUT /api/v{version}/training/courses/{id}
 PUT /api/v{version}/users/{id}/assigned-role
 PUT /api/v{version}/users/{id}/language

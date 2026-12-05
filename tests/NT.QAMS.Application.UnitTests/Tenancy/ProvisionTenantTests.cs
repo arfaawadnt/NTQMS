@@ -76,4 +76,34 @@ public class ProvisionTenantTests
         (await duplicate.Should().ThrowAsync<DomainException>())
             .Which.Code.Should().Be("TENANT-005");
     }
+
+    [Fact]
+    public async Task Provisioning_with_a_menu_view_puts_the_new_client_on_it()
+    {
+        await using var db = NewContext();
+        await NT.QAMS.Application.Navigation.SystemMenuViews.SeedAsync(db, CancellationToken.None);
+        await db.SaveChangesAsync(CancellationToken.None);
+        var handler = new ProvisionTenantHandler(db, new FakePasswordHasher(), new NT.QAMS.Infrastructure.Services.CurrentTenant());
+
+        var id = await handler.Handle(
+            Command("who-lab", "WHO Laboratory") with { MenuViewCode = "who" }, CancellationToken.None);
+
+        var who = await db.MenuViews.SingleAsync(v => v.Code == "who");
+        var navigation = await db.TenantNavigations.SingleAsync();
+        navigation.ClientId.Should().Be(id);
+        navigation.MenuViewId.Should().Be(who.Id);
+    }
+
+    [Fact]
+    public async Task Provisioning_with_an_unknown_menu_view_creates_nothing()
+    {
+        await using var db = NewContext();
+        var handler = new ProvisionTenantHandler(db, new FakePasswordHasher(), new NT.QAMS.Infrastructure.Services.CurrentTenant());
+
+        var act = () => handler.Handle(
+            Command("jci-lab", "JCI Laboratory") with { MenuViewCode = "jci" }, CancellationToken.None);
+
+        (await act.Should().ThrowAsync<DomainException>()).Which.Code.Should().Be("MNV-021");
+        (await db.Tenants.CountAsync()).Should().Be(0);
+    }
 }

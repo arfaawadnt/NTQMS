@@ -12323,5 +12323,81 @@ BEGIN
     VALUES ('20261016211656_PrecisionReproducibility', '9.0.21');
     END IF;
 END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205090042_AddMenuView') THEN
+    CREATE TABLE saas.menu_view (
+        id uuid NOT NULL,
+        code character varying(50) NOT NULL,
+        name character varying(100) NOT NULL,
+        is_system boolean NOT NULL,
+        version integer NOT NULL,
+        definition jsonb NOT NULL,
+        created_at_utc timestamp with time zone NOT NULL,
+        created_by text,
+        created_by_user_id uuid,
+        modified_at_utc timestamp with time zone,
+        modified_by text,
+        CONSTRAINT pk_menu_view PRIMARY KEY (id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205090042_AddMenuView') THEN
+    CREATE UNIQUE INDEX ux_menu_view_code ON saas.menu_view (code);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205090042_AddMenuView') THEN
+    INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+    VALUES ('20261205090042_AddMenuView', '9.0.21');
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205150915_AddTenantNavigation') THEN
+    CREATE TABLE saas.tenant_navigation (
+        id uuid NOT NULL,
+        tenant_id uuid NOT NULL,
+        menu_view_id uuid NOT NULL,
+        created_at_utc timestamp with time zone NOT NULL,
+        created_by text,
+        created_by_user_id uuid,
+        modified_at_utc timestamp with time zone,
+        modified_by text,
+        CONSTRAINT pk_tenant_navigation PRIMARY KEY (id),
+        CONSTRAINT fk_tenant_navigation_menu_view_menu_view_id FOREIGN KEY (menu_view_id) REFERENCES saas.menu_view (id) ON DELETE RESTRICT,
+        CONSTRAINT fk_tenant_navigation_tenant_tenant_id FOREIGN KEY (tenant_id) REFERENCES saas.tenant (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205150915_AddTenantNavigation') THEN
+    CREATE INDEX ix_tenant_navigation_menu_view_id ON saas.tenant_navigation (menu_view_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205150915_AddTenantNavigation') THEN
+    CREATE UNIQUE INDEX ux_tenant_navigation_tenant_id ON saas.tenant_navigation (tenant_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205150915_AddTenantNavigation') THEN
+    INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+    VALUES ('20261205150915_AddTenantNavigation', '9.0.21');
+    END IF;
+END $EF$;
 COMMIT;
 

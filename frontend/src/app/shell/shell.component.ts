@@ -3,26 +3,12 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { AuthService } from '../core/auth.service';
 import { I18nService, Lang } from '../core/i18n.service';
 import { PermissionsService } from '../core/permissions.service';
+import { NavGroup, NavigationService } from '../core/navigation.service';
 import { NAV_ICONS } from '../core/nav-icons';
 import { ChangeReasonDialogComponent } from '../core/change-reason-dialog.component';
 import { TextPromptDialogComponent } from '../core/text-prompt-dialog.component';
 import { MyAccountDrawerComponent } from './my-account-drawer.component';
 import { PageHelpComponent } from '../shared/ui/page-help.component';
-
-/** One sidebar destination: route, i18n label key, and its descriptive icon. */
-interface NavItem {
-  path: string;
-  label: string;
-  icon: string;
-  visible?: () => boolean;
-}
-
-/** A collapsible sidebar group. */
-interface NavGroup {
-  key: string;
-  label: string;
-  items: NavItem[];
-}
 
 // Sidebar/help/manual icon geometry lives in one shared module (core/nav-icons).
 const ICONS = NAV_ICONS;
@@ -248,6 +234,7 @@ export class ShellComponent {
 
   readonly i18n = inject(I18nService);
   readonly perms = inject(PermissionsService);
+  private readonly navigation = inject(NavigationService);
 
   /** My-account drawer visibility (header user button). */
   readonly accountOpen = signal(false);
@@ -259,130 +246,22 @@ export class ShellComponent {
   /** Open group keys — first two groups open by default until the user decides. */
   readonly openGroups = signal<Set<string>>(this.restoreGroupState());
 
-  /** The professional module map: overview → improvement → knowledge → risk → resources → people → analytical → admin. */
+  /**
+   * The sidebar: the fixed control-plane menu for platform administrators, and
+   * for tenant users the menu view assigned to their client (NavigationService).
+   */
   readonly groups = computed<NavGroup[]>(() => {
     if (this.perms.isPlatformAdmin()) {
       return [{
         key: 'platform', label: 'nav.groupPlatform',
-        items: [{ path: '/platform/tenants', label: 'nav.tenants', icon: 'tenants' }],
+        items: [
+          { path: '/platform/tenants', label: 'nav.tenants', icon: 'tenants' },
+          { path: '/platform/menu-views', label: 'nav.menuViews', icon: 'menuViews' },
+        ],
       }];
     }
 
-    const all: NavGroup[] = [
-      {
-        key: 'overview', label: 'nav.groupOverview',
-        items: [
-          { path: '/dashboard', label: 'nav.dashboard', icon: 'dashboard' },
-          { path: '/quality-analytics', label: 'nav.qualityAnalytics', icon: 'analytics',
-            visible: () => this.perms.can('reports.view') },
-          { path: '/tasks', label: 'nav.tasks', icon: 'tasks' },
-          { path: '/notifications', label: 'nav.notifications', icon: 'bell' },
-          { path: '/manual', label: 'nav.manual', icon: 'manual' },
-        ],
-      },
-      {
-        key: 'improvement', label: 'nav.groupImprovement',
-        items: [
-          { path: '/incidents', label: 'nav.incidents', icon: 'incidents' },
-          { path: '/nonconformances', label: 'nav.nc', icon: 'nc' },
-          { path: '/complaints', label: 'nav.complaints', icon: 'complaints' },
-          { path: '/surveys', label: 'nav.surveys', icon: 'surveys' },
-          { path: '/feedback', label: 'nav.feedback', icon: 'feedback' },
-          { path: '/audits', label: 'nav.audits', icon: 'audits' },
-          { path: '/audit-programs', label: 'nav.auditPrograms', icon: 'auditPrograms' },
-          { path: '/quality-objectives', label: 'nav.objectives', icon: 'objectives' },
-          { path: '/indicators', label: 'nav.indicators', icon: 'indicators' },
-          { path: '/changes', label: 'nav.changes', icon: 'changes' },
-          { path: '/management-reviews', label: 'nav.reviews', icon: 'reviews' },
-          { path: '/committees', label: 'nav.committees', icon: 'committees' },
-        ],
-      },
-      {
-        key: 'docs', label: 'nav.groupDocs',
-        items: [
-          { path: '/quality-policy', label: 'nav.qualityPolicy', icon: 'qualityPolicy' },
-          { path: '/documents', label: 'nav.documents', icon: 'documents' },
-          { path: '/records', label: 'nav.records', icon: 'records' },
-        ],
-      },
-      {
-        key: 'clinical', label: 'nav.groupClinical',
-        items: [
-          { path: '/patient-safety', label: 'nav.patientSafety', icon: 'patientSafety' },
-          { path: '/infection-control', label: 'nav.infectionControl', icon: 'infectionControl' },
-          { path: '/mortality-review', label: 'nav.mortalityReview', icon: 'mortalityReview' },
-          { path: '/credentialing', label: 'nav.credentialing', icon: 'credentialing' },
-          { path: '/eoc', label: 'nav.eoc', icon: 'eoc' },
-        ],
-      },
-      {
-        key: 'risk', label: 'nav.groupRisk',
-        items: [
-          { path: '/risks', label: 'nav.risks', icon: 'risks' },
-          { path: '/fmea', label: 'nav.fmea', icon: 'fmea' },
-          { path: '/standards', label: 'nav.accreditation', icon: 'accreditation' },
-          { path: '/conflicts', label: 'nav.coi', icon: 'coi' },
-          { path: '/org-context', label: 'nav.ctx', icon: 'context' },
-        ],
-      },
-      {
-        key: 'resources', label: 'nav.groupResources',
-        items: [
-          { path: '/equipment', label: 'nav.equipment', icon: 'equipment' },
-          { path: '/reference-standards', label: 'nav.standards', icon: 'standards' },
-          { path: '/monitoring', label: 'nav.env', icon: 'environment' },
-          { path: '/suppliers', label: 'nav.suppliers', icon: 'suppliers' },
-        ],
-      },
-      {
-        key: 'people', label: 'nav.groupPeople',
-        items: [
-          { path: '/competencies', label: 'nav.competency', icon: 'competencies' },
-          { path: '/authorizations', label: 'nav.authz', icon: 'authorizations' },
-          { path: '/training', label: 'nav.training', icon: 'training' },
-          { path: '/training-catalogue', label: 'nav.trainingCatalogue', icon: 'trainingCatalogue' },
-        ],
-      },
-      {
-        key: 'analytical', label: 'nav.groupAnalytical',
-        items: [
-          { path: '/qc', label: 'nav.qc', icon: 'qc' },
-          { path: '/validation-studies', label: 'nav.validation', icon: 'validation' },
-          { path: '/method-comparisons', label: 'nav.mc', icon: 'methodcomp' },
-          { path: '/precision-studies', label: 'nav.prc', icon: 'precision' },
-          { path: '/linearity-studies', label: 'nav.lin', icon: 'linearity' },
-          { path: '/detection-limits', label: 'nav.dl', icon: 'detection' },
-          { path: '/reference-intervals', label: 'nav.ri', icon: 'refinterval' },
-          { path: '/sigma-metrics', label: 'nav.sig', icon: 'sigma' },
-          { path: '/outlier-screenings', label: 'nav.out', icon: 'outlier' },
-          { path: '/carryover-studies', label: 'nav.car', icon: 'carryover' },
-          { path: '/lot-comparisons', label: 'nav.lot', icon: 'lotcompare' },
-          { path: '/interference-studies', label: 'nav.inf', icon: 'interference' },
-          { path: '/instrument-comparabilities', label: 'nav.icp', icon: 'instrumentcompare' },
-          { path: '/uncertainty', label: 'nav.mu', icon: 'uncertainty' },
-          { path: '/pt-plans', label: 'nav.ptp', icon: 'ptplan' },
-          { path: '/proficiency-tests', label: 'nav.pt', icon: 'pt' },
-        ],
-      },
-      {
-        key: 'admin', label: 'nav.groupAdmin',
-        items: [
-          { path: '/settings/security', label: 'nav.security', icon: 'security' },
-          { path: '/integration', label: 'nav.integration', icon: 'integration', visible: () => this.perms.can('integration.view') },
-          { path: '/reference-data', label: 'nav.reference', icon: 'reference' },
-          { path: '/notification-rules', label: 'nav.notificationRules', icon: 'rules', visible: () => this.perms.can('notifications.manage') },
-          { path: '/mail-management', label: 'nav.mailManagement', icon: 'mail', visible: () => this.perms.can('notifications.manage') },
-          { path: '/compliance', label: 'nav.compliance', icon: 'compliance', visible: () => this.perms.can('compliance.view') },
-          { path: '/users', label: 'nav.users', icon: 'users', visible: () => this.perms.can('users.view') },
-          { path: '/roles', label: 'nav.roles', icon: 'accessReview', visible: () => this.perms.can('roles.view') },
-          { path: '/access-reviews', label: 'nav.accessReviews', icon: 'accessReview', visible: () => this.perms.can('access-reviews.view') },
-        ],
-      },
-    ];
-
-    return all
-      .map((g) => ({ ...g, items: g.items.filter((i) => i.visible?.() ?? true) }))
-      .filter((g) => g.items.length > 0);
+    return this.navigation.groups();
   });
 
   /** Uppercase initials for the header avatar (max two). */

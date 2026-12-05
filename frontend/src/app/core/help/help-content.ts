@@ -1338,6 +1338,25 @@ export const HELP_TOPICS: HelpTopic[] = [
         'La suspension bloque imm\u00e9diatement les connexions ; les donn\u00e9es restent intactes.'),
     ],
   },
+  {
+    route: '/platform/menu-views', titleKey: 'nav.menuViews', groupKey: 'nav.groupPlatform', icon: 'menuViews',
+    summary: L(
+      'Platform administration: the menu views a client can be put on — NT Standard, GAHAR, WHO and ISO 15189 — each shown with its modules and pages. Visible to platform administrators only.',
+      'إدارة المنصة: طرق عرض القائمة التي يمكن إسنادها للعميل — NT Standard و GAHAR و WHO و ISO 15189 — مع وحدات وصفحات كل منها. مرئية لمديري المنصة فقط.',
+      'Administration de la plateforme : les vues de menu attribuables à un client — NT Standard, GAHAR, WHO et ISO 15189 — avec leurs modules et pages. Visible des administrateurs plateforme uniquement.'),
+    steps: [],
+    usage: [
+      L('Open a view’s layout to see the modules and page names the client’s users will get.',
+        'افتح ترتيب طريقة العرض لرؤية الوحدات وأسماء الصفحات التي ستظهر لمستخدمي العميل.',
+        'Ouvrez la disposition d’une vue pour voir les modules et les noms de pages que verront les utilisateurs du client.'),
+      L('A client is put on a view from the Tenants page, when it is provisioned or later.',
+        'يُسند العميل إلى طريقة عرض من صفحة المستأجرين، عند إنشائه أو لاحقًا.',
+        'Un client est rattaché à une vue depuis la page Locataires, à sa création ou plus tard.'),
+      L('A view changes where pages sit and what they are called. It is not access control: what a user may open is still set in Roles & Privileges.',
+        'طريقة العرض تغيّر موضع الصفحات وأسماءها فقط. ليست وسيلة للتحكم في الوصول: ما يمكن للمستخدم فتحه يُحدَّد في الأدوار والصلاحيات.',
+        'Une vue modifie l’emplacement et le nom des pages. Ce n’est pas un contrôle d’accès : les droits restent définis dans Rôles et privilèges.'),
+    ],
+  },
 ];
 
 /** Map from top-level route segment → topic, for quick lookup by URL. */
