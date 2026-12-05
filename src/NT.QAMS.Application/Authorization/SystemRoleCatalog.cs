@@ -227,6 +227,8 @@ public static class SystemRoleCatalog
                 // Not part of the auditable quality record surface the fixed
                 // tier could reach.
                 PermissionCatalog.QualityPolicy or PermissionCatalog.AccessReviews => false,
+                // Appraisals, staffing and budget are not part of the external-audit surface.
+                PermissionCatalog.ConfidentialRegisters => false,
                 // HQMS hospital modules (M-07): the external auditor audits the
                 // quality SYSTEM, not patients. The clinical registries
                 // (patient-safety events, HAI cases, mortality/complication

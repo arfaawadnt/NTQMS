@@ -54,24 +54,62 @@ public static class SystemRegisters
         JsonSerializer.Serialize(left, Json) == JsonSerializer.Serialize(right, Json);
 }
 
-/// <summary>Finds register definitions and turns them into the shape the SPA draws.</summary>
+/// <summary>
+/// Who may work in a confidential register. The ordinary register permissions
+/// say what a user may do; this says whether a confidential register is open to
+/// them at all.
+/// </summary>
+internal static class RegisterAccess
+{
+    private static readonly string ConfidentialKey =
+        PermissionCatalog.Key(PermissionCatalog.ConfidentialRegisters, PermissionAction.View);
+
+    public static bool CanSee(IUserPrivileges privileges, RegisterDefinition definition) =>
+        !definition.Spec.Confidential || privileges.IsPlatformAdmin || privileges.Has(ConfidentialKey);
+
+    public static void Ensure(IUserPrivileges privileges, RegisterDefinition definition)
+    {
+        if (!CanSee(privileges, definition))
+        {
+            throw new DomainException(
+                "AUTHZ-016", "This register is confidential. Your role does not include access to confidential registers.");
+        }
+    }
+}
+
+/// <summary>
+/// Finds register definitions and records for a caller, refusing a confidential
+/// register to a caller without access, and turns definitions into the shape the
+/// SPA draws.
+/// </summary>
 internal static class RegisterLookup
 {
     /// <summary>The newest version of a register; new records are captured under it.</summary>
-    public static async Task<RegisterDefinition> CurrentAsync(IAppDbContext db, string code, CancellationToken ct) =>
-        await db.RegisterDefinitions.AsNoTracking()
+    public static async Task<RegisterDefinition> CurrentAsync(
+        IAppDbContext db, IUserPrivileges privileges, string code, CancellationToken ct)
+    {
+        var definition = await db.RegisterDefinitions.AsNoTracking()
             .Where(d => d.Code == code)
             .OrderByDescending(d => d.Version)
             .FirstOrDefaultAsync(ct)
-        ?? throw new DomainException("REG-404", "Register not found.");
+            ?? throw new DomainException("REG-404", "Register not found.");
+        RegisterAccess.Ensure(privileges, definition);
+        return definition;
+    }
 
     /// <summary>The definition version a record was captured under.</summary>
-    public static async Task<RegisterDefinition> OfRecordAsync(IAppDbContext db, RegisterRecord record, CancellationToken ct) =>
-        await db.RegisterDefinitions.AsNoTracking().SingleOrDefaultAsync(d => d.Id == record.DefinitionId, ct)
-        ?? throw new DomainException("REG-404", "Register not found.");
+    public static async Task<RegisterDefinition> OfRecordAsync(
+        IAppDbContext db, IUserPrivileges privileges, RegisterRecord record, CancellationToken ct)
+    {
+        var definition = await db.RegisterDefinitions.AsNoTracking().SingleOrDefaultAsync(d => d.Id == record.DefinitionId, ct)
+            ?? throw new DomainException("REG-404", "Register not found.");
+        RegisterAccess.Ensure(privileges, definition);
+        return definition;
+    }
 
     public static async Task<RegisterRecord> RecordAsync(IAppDbContext db, Guid recordId, CancellationToken ct) =>
-        await db.RegisterRecords.Include(r => r.History).SingleOrDefaultAsync(r => r.Id == recordId, ct)
+        await db.RegisterRecords.Include(r => r.History).Include(r => r.Evidence)
+            .SingleOrDefaultAsync(r => r.Id == recordId, ct)
         ?? throw new DomainException("REG-404", "Register record not found.");
 
     public static RegisterTextDto Text(RegisterText text) => new(text.En, text.Ar, text.Fr);
@@ -89,7 +127,8 @@ internal static class RegisterLookup
             f.Type.ToString(),
             f.Required,
             (f.Choices ?? []).Select(c => new RegisterChoiceDto(c.Value, Text(c.Label))).ToArray())).ToArray(),
-        definition.Spec.Stages.Select(s => new RegisterStageDto(s.Key, Text(s.Label))).ToArray());
+        definition.Spec.Stages.Select(s => new RegisterStageDto(s.Key, Text(s.Label))).ToArray(),
+        definition.Spec.Confidential);
 }
 
 // ── Queries ──────────────────────────────────────────────────────────────────
@@ -97,7 +136,7 @@ internal static class RegisterLookup
 /// <summary>Every register, newest version, with this client's record counts.</summary>
 public sealed record GetRegistersQuery : IQuery<IReadOnlyList<RegisterSummaryDto>>;
 
-public sealed class GetRegistersHandler(IAppDbContext db)
+public sealed class GetRegistersHandler(IAppDbContext db, IUserPrivileges privileges)
     : IQueryHandler<GetRegistersQuery, IReadOnlyList<RegisterSummaryDto>>
 {
     public async Task<IReadOnlyList<RegisterSummaryDto>> Handle(GetRegistersQuery q, CancellationToken ct)
@@ -111,6 +150,7 @@ public sealed class GetRegistersHandler(IAppDbContext db)
         return definitions
             .GroupBy(d => d.Code, StringComparer.Ordinal)
             .Select(g => g.MaxBy(d => d.Version)!)
+            .Where(d => RegisterAccess.CanSee(privileges, d))
             .OrderBy(d => d.Spec.Name.En, StringComparer.Ordinal)
             .Select(d => new RegisterSummaryDto(
                 d.Code,
@@ -118,7 +158,8 @@ public sealed class GetRegistersHandler(IAppDbContext db)
                 d.Spec.RefPrefix,
                 d.Spec.Frameworks,
                 counts.Where(c => c.RegisterCode == d.Code && c.Status == RegisterRecordStatus.Open).Sum(c => c.Count),
-                counts.Where(c => c.RegisterCode == d.Code).Sum(c => c.Count)))
+                counts.Where(c => c.RegisterCode == d.Code).Sum(c => c.Count),
+                d.Spec.Confidential))
             .ToList();
     }
 }
@@ -126,10 +167,11 @@ public sealed class GetRegistersHandler(IAppDbContext db)
 /// <summary>The newest version of one register: what a new record of it holds.</summary>
 public sealed record GetRegisterQuery(string Code) : IQuery<RegisterDefinitionDto>;
 
-public sealed class GetRegisterHandler(IAppDbContext db) : IQueryHandler<GetRegisterQuery, RegisterDefinitionDto>
+public sealed class GetRegisterHandler(IAppDbContext db, IUserPrivileges privileges)
+    : IQueryHandler<GetRegisterQuery, RegisterDefinitionDto>
 {
     public async Task<RegisterDefinitionDto> Handle(GetRegisterQuery q, CancellationToken ct) =>
-        RegisterLookup.ToDto(await RegisterLookup.CurrentAsync(db, q.Code, ct));
+        RegisterLookup.ToDto(await RegisterLookup.CurrentAsync(db, privileges, q.Code, ct));
 }
 
 public sealed record GetRegisterRecordsQuery(
@@ -139,12 +181,12 @@ public sealed record GetRegisterRecordsQuery(
     int Page = 1,
     int PageSize = PageRequest.DefaultPageSize) : IQuery<PagedResponse<RegisterRecordListItemDto>>;
 
-public sealed class GetRegisterRecordsHandler(IAppDbContext db)
+public sealed class GetRegisterRecordsHandler(IAppDbContext db, IUserPrivileges privileges)
     : IQueryHandler<GetRegisterRecordsQuery, PagedResponse<RegisterRecordListItemDto>>
 {
     public async Task<PagedResponse<RegisterRecordListItemDto>> Handle(GetRegisterRecordsQuery q, CancellationToken ct)
     {
-        await RegisterLookup.CurrentAsync(db, q.Code, ct);
+        await RegisterLookup.CurrentAsync(db, privileges, q.Code, ct);
 
         var query = db.RegisterRecords.AsNoTracking().Where(r => r.RegisterCode == q.Code);
         if (Enum.TryParse<RegisterRecordStatus>(q.Status, ignoreCase: true, out var status))
@@ -191,15 +233,15 @@ public sealed class GetRegisterRecordsHandler(IAppDbContext db)
 
 public sealed record GetRegisterRecordByIdQuery(Guid RecordId) : IQuery<RegisterRecordDetailDto>;
 
-public sealed class GetRegisterRecordByIdHandler(IAppDbContext db)
+public sealed class GetRegisterRecordByIdHandler(IAppDbContext db, IUserPrivileges privileges)
     : IQueryHandler<GetRegisterRecordByIdQuery, RegisterRecordDetailDto>
 {
     public async Task<RegisterRecordDetailDto> Handle(GetRegisterRecordByIdQuery q, CancellationToken ct)
     {
-        var record = await db.RegisterRecords.AsNoTracking().Include(r => r.History)
+        var record = await db.RegisterRecords.AsNoTracking().Include(r => r.History).Include(r => r.Evidence)
             .SingleOrDefaultAsync(r => r.Id == q.RecordId, ct)
             ?? throw new DomainException("REG-404", "Register record not found.");
-        var definition = await RegisterLookup.OfRecordAsync(db, record, ct);
+        var definition = await RegisterLookup.OfRecordAsync(db, privileges, record, ct);
 
         return new RegisterRecordDetailDto(
             record.Id, record.RecordRef, record.Title, record.Values, record.StageKey, record.Status.ToString(),
@@ -208,7 +250,13 @@ public sealed class GetRegisterRecordByIdHandler(IAppDbContext db)
             record.History
                 .OrderBy(h => h.AtUtc)
                 .Select(h => new RegisterStageChangeDto(h.FromStage, h.ToStage, h.ByUserId, h.AtUtc, h.Comment))
-                .ToList());
+                .ToList(),
+            record.Evidence
+                .OrderBy(e => e.AddedAtUtc)
+                .Select(e => new RegisterEvidenceDto(e.Id, e.FileId, e.FileName, e.AddedByUserId, e.AddedAtUtc))
+                .ToList(),
+            record.LinkedNcId,
+            record.LinkedNcRef);
     }
 }
 
@@ -233,13 +281,14 @@ public sealed class CreateRegisterRecordValidator : AbstractValidator<CreateRegi
     }
 }
 
-public sealed class CreateRegisterRecordHandler(IAppDbContext db, ICurrentTenant tenant, IReferenceNumberGenerator refs)
+public sealed class CreateRegisterRecordHandler(
+    IAppDbContext db, IUserPrivileges privileges, ICurrentTenant tenant, IReferenceNumberGenerator refs)
     : ICommandHandler<CreateRegisterRecordCommand, Guid>
 {
     public async Task<Guid> Handle(CreateRegisterRecordCommand c, CancellationToken ct)
     {
         var tenantId = tenant.TenantId ?? throw new DomainException("TEN-001", "Tenant context is required.");
-        var definition = await RegisterLookup.CurrentAsync(db, c.Code, ct);
+        var definition = await RegisterLookup.CurrentAsync(db, privileges, c.Code, ct);
 
         // Check the content before a number is drawn, so a refused record leaves no gap in the sequence.
         definition.Normalize(c.Values);
@@ -270,12 +319,13 @@ public sealed class UpdateRegisterRecordValidator : AbstractValidator<UpdateRegi
     }
 }
 
-public sealed class UpdateRegisterRecordHandler(IAppDbContext db) : ICommandHandler<UpdateRegisterRecordCommand>
+public sealed class UpdateRegisterRecordHandler(IAppDbContext db, IUserPrivileges privileges)
+    : ICommandHandler<UpdateRegisterRecordCommand>
 {
     public async Task Handle(UpdateRegisterRecordCommand c, CancellationToken ct)
     {
         var record = await RegisterLookup.RecordAsync(db, c.RecordId, ct);
-        var definition = await RegisterLookup.OfRecordAsync(db, record, ct);
+        var definition = await RegisterLookup.OfRecordAsync(db, privileges, record, ct);
         record.Update(definition, c.Title, c.Values, c.OwnerUserId, c.DueDate);
         await db.SaveChangesAsync(ct);
     }
@@ -289,13 +339,13 @@ public sealed class AdvanceRegisterRecordValidator : AbstractValidator<AdvanceRe
     public AdvanceRegisterRecordValidator() => RuleFor(x => x.Comment).MaximumLength(RegisterRecord.MaxCommentLength);
 }
 
-public sealed class AdvanceRegisterRecordHandler(IAppDbContext db, ICurrentUser user, IClock clock)
+public sealed class AdvanceRegisterRecordHandler(IAppDbContext db, IUserPrivileges privileges, ICurrentUser user, IClock clock)
     : ICommandHandler<AdvanceRegisterRecordCommand>
 {
     public async Task Handle(AdvanceRegisterRecordCommand c, CancellationToken ct)
     {
         var record = await RegisterLookup.RecordAsync(db, c.RecordId, ct);
-        var definition = await RegisterLookup.OfRecordAsync(db, record, ct);
+        var definition = await RegisterLookup.OfRecordAsync(db, privileges, record, ct);
         record.Advance(definition, user.UserId ?? Guid.Empty, clock.UtcNow, c.Comment);
         await db.SaveChangesAsync(ct);
     }
@@ -310,13 +360,13 @@ public sealed class SendBackRegisterRecordValidator : AbstractValidator<SendBack
         RuleFor(x => x.Comment).NotEmpty().MaximumLength(RegisterRecord.MaxCommentLength);
 }
 
-public sealed class SendBackRegisterRecordHandler(IAppDbContext db, ICurrentUser user, IClock clock)
+public sealed class SendBackRegisterRecordHandler(IAppDbContext db, IUserPrivileges privileges, ICurrentUser user, IClock clock)
     : ICommandHandler<SendBackRegisterRecordCommand>
 {
     public async Task Handle(SendBackRegisterRecordCommand c, CancellationToken ct)
     {
         var record = await RegisterLookup.RecordAsync(db, c.RecordId, ct);
-        var definition = await RegisterLookup.OfRecordAsync(db, record, ct);
+        var definition = await RegisterLookup.OfRecordAsync(db, privileges, record, ct);
         record.SendBack(definition, user.UserId ?? Guid.Empty, clock.UtcNow, c.Comment);
         await db.SaveChangesAsync(ct);
     }
@@ -331,13 +381,13 @@ public sealed class CloseRegisterRecordValidator : AbstractValidator<CloseRegist
     public CloseRegisterRecordValidator() => RuleFor(x => x.Comment).MaximumLength(RegisterRecord.MaxCommentLength);
 }
 
-public sealed class CloseRegisterRecordHandler(IAppDbContext db, ICurrentUser user, IClock clock)
+public sealed class CloseRegisterRecordHandler(IAppDbContext db, IUserPrivileges privileges, ICurrentUser user, IClock clock)
     : ICommandHandler<CloseRegisterRecordCommand>
 {
     public async Task Handle(CloseRegisterRecordCommand c, CancellationToken ct)
     {
         var record = await RegisterLookup.RecordAsync(db, c.RecordId, ct);
-        var definition = await RegisterLookup.OfRecordAsync(db, record, ct);
+        var definition = await RegisterLookup.OfRecordAsync(db, privileges, record, ct);
         record.Close(definition, user.UserId ?? Guid.Empty, clock.UtcNow, c.Comment);
         await db.SaveChangesAsync(ct);
     }
@@ -352,12 +402,101 @@ public sealed class VoidRegisterRecordValidator : AbstractValidator<VoidRegister
         RuleFor(x => x.Reason).NotEmpty().MaximumLength(RegisterRecord.MaxCommentLength);
 }
 
-public sealed class VoidRegisterRecordHandler(IAppDbContext db) : ICommandHandler<VoidRegisterRecordCommand>
+public sealed class VoidRegisterRecordHandler(IAppDbContext db, IUserPrivileges privileges)
+    : ICommandHandler<VoidRegisterRecordCommand>
 {
     public async Task Handle(VoidRegisterRecordCommand c, CancellationToken ct)
     {
         var record = await RegisterLookup.RecordAsync(db, c.RecordId, ct);
+        await RegisterLookup.OfRecordAsync(db, privileges, record, ct);
         record.Void(c.Reason);
+        await db.SaveChangesAsync(ct);
+    }
+}
+
+// ── Evidence and the link to a nonconformance ────────────────────────────────
+
+[RequirePermissionPolicy(PermissionCatalog.Registers, PermissionAction.Edit)]
+public sealed record AttachRegisterEvidenceCommand(Guid RecordId, Guid FileId) : ICommand<Guid>;
+
+public sealed class AttachRegisterEvidenceValidator : AbstractValidator<AttachRegisterEvidenceCommand>
+{
+    public AttachRegisterEvidenceValidator() => RuleFor(x => x.FileId).NotEmpty();
+}
+
+public sealed class AttachRegisterEvidenceHandler(
+    IAppDbContext db, IUserPrivileges privileges, ICurrentUser user, IClock clock)
+    : ICommandHandler<AttachRegisterEvidenceCommand, Guid>
+{
+    public async Task<Guid> Handle(AttachRegisterEvidenceCommand c, CancellationToken ct)
+    {
+        var record = await RegisterLookup.RecordAsync(db, c.RecordId, ct);
+        await RegisterLookup.OfRecordAsync(db, privileges, record, ct);
+
+        // Read-guard: the file must be one this client has stored; its own name is what is recorded.
+        var fileName = await db.Files.AsNoTracking()
+            .Where(f => f.Id == c.FileId).Select(f => f.FileName).SingleOrDefaultAsync(ct)
+            ?? throw new DomainException("REG-404", "Evidence file not found.");
+
+        var id = record.AttachEvidence(c.FileId, fileName, user.UserId ?? Guid.Empty, clock.UtcNow);
+        await db.SaveChangesAsync(ct);
+        return id;
+    }
+}
+
+[RequirePermissionPolicy(PermissionCatalog.Registers, PermissionAction.Edit)]
+public sealed record RemoveRegisterEvidenceCommand(Guid RecordId, Guid EvidenceId) : ICommand;
+
+public sealed class RemoveRegisterEvidenceHandler(IAppDbContext db, IUserPrivileges privileges)
+    : ICommandHandler<RemoveRegisterEvidenceCommand>
+{
+    public async Task Handle(RemoveRegisterEvidenceCommand c, CancellationToken ct)
+    {
+        var record = await RegisterLookup.RecordAsync(db, c.RecordId, ct);
+        await RegisterLookup.OfRecordAsync(db, privileges, record, ct);
+        record.RemoveEvidence(c.EvidenceId);
+        await db.SaveChangesAsync(ct);
+    }
+}
+
+[RequirePermissionPolicy(PermissionCatalog.Registers, PermissionAction.Edit)]
+public sealed record LinkRegisterRecordNcCommand(Guid RecordId, string NcRef) : ICommand;
+
+public sealed class LinkRegisterRecordNcValidator : AbstractValidator<LinkRegisterRecordNcCommand>
+{
+    public LinkRegisterRecordNcValidator() => RuleFor(x => x.NcRef).NotEmpty().MaximumLength(RegisterRecord.MaxRefLength);
+}
+
+public sealed class LinkRegisterRecordNcHandler(IAppDbContext db, IUserPrivileges privileges)
+    : ICommandHandler<LinkRegisterRecordNcCommand>
+{
+    public async Task Handle(LinkRegisterRecordNcCommand c, CancellationToken ct)
+    {
+        var record = await RegisterLookup.RecordAsync(db, c.RecordId, ct);
+        await RegisterLookup.OfRecordAsync(db, privileges, record, ct);
+
+        // Read-guard: the nonconformance must exist for this client; it is found by the number users know it by.
+        var wanted = c.NcRef.Trim().ToUpper();
+        var nc = await db.Nonconformances.AsNoTracking()
+            .Where(n => n.NcRef.ToUpper() == wanted).Select(n => new { n.Id, n.NcRef }).SingleOrDefaultAsync(ct)
+            ?? throw new DomainException("REG-048", $"No nonconformance has the number '{c.NcRef.Trim()}'.");
+
+        record.LinkNonconformance(nc.Id, nc.NcRef);
+        await db.SaveChangesAsync(ct);
+    }
+}
+
+[RequirePermissionPolicy(PermissionCatalog.Registers, PermissionAction.Edit)]
+public sealed record UnlinkRegisterRecordNcCommand(Guid RecordId) : ICommand;
+
+public sealed class UnlinkRegisterRecordNcHandler(IAppDbContext db, IUserPrivileges privileges)
+    : ICommandHandler<UnlinkRegisterRecordNcCommand>
+{
+    public async Task Handle(UnlinkRegisterRecordNcCommand c, CancellationToken ct)
+    {
+        var record = await RegisterLookup.RecordAsync(db, c.RecordId, ct);
+        await RegisterLookup.OfRecordAsync(db, privileges, record, ct);
+        record.UnlinkNonconformance();
         await db.SaveChangesAsync(ct);
     }
 }

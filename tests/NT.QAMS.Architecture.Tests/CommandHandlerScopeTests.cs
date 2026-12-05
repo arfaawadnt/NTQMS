@@ -75,6 +75,10 @@ public class CommandHandlerScopeTests
             //   • environment-of-care finding→CAPA (HQMS M22): a manual, suggested
             //     hand-off from a safety-round finding into the normal NC lifecycle.
             ["RaiseCapaFromIncidentHandler"] = ["Improvement"],
+            // A register record names an evidence file and a nonconformance it does not own:
+            // each handler only reads the foreign record to confirm it exists for this client.
+            ["AttachRegisterEvidenceHandler"] = ["Files"],
+            ["LinkRegisterRecordNcHandler"] = ["Improvement"],
             ["RaiseNcFromRoundFindingHandler"] = ["Improvement"],
         };
 

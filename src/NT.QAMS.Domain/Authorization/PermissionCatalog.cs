@@ -103,6 +103,7 @@ public static class PermissionCatalog
     public const string ManagementReviews = "reviews";
     public const string Committees = "committees";
     public const string Registers = "registers";
+    public const string ConfidentialRegisters = "confidential-registers";
     public const string Documents = "documents";
     public const string QualityPolicy = "quality-policy";
     public const string Records = "records";
@@ -175,6 +176,9 @@ public static class PermissionCatalog
         // One module governs every register of the register engine: they are small
         // quality records of the same kind. Approve is the act that closes a record.
         new(Registers, GroupQuality, "perm.mod.registers", FullRecordLifecycle),
+        // Opens the confidential registers (appraisals, staffing, budget) to a role.
+        // What the role may do there is still decided by its Registers actions.
+        new(ConfidentialRegisters, GroupQuality, "perm.mod.confidentialRegisters", [PermissionAction.View]),
 
         // ── Documents & records ──────────────────────────────────────────────
         new(Documents, GroupDocuments, "perm.mod.documents", SignedRecordLifecycle),

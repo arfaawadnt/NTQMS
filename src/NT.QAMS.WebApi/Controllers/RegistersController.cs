@@ -104,6 +104,40 @@ public sealed class RegisterRecordsController(ISender sender) : ControllerBase
         return NoContent();
     }
 
+    /// <summary>Attaches a file, already uploaded through the files API, as evidence.</summary>
+    [HttpPost("{id:guid}/evidence")]
+    [RequirePermission(PermissionCatalog.Registers, PermissionAction.Edit)]
+    public async Task<IActionResult> AttachEvidence(Guid id, AttachRegisterEvidenceRequest request, CancellationToken ct)
+    {
+        var evidenceId = await sender.Send(new AttachRegisterEvidenceCommand(id, request.FileId), ct);
+        return Ok(new { evidenceId });
+    }
+
+    [HttpDelete("{id:guid}/evidence/{evidenceId:guid}")]
+    [RequirePermission(PermissionCatalog.Registers, PermissionAction.Edit)]
+    public async Task<IActionResult> RemoveEvidence(Guid id, Guid evidenceId, CancellationToken ct)
+    {
+        await sender.Send(new RemoveRegisterEvidenceCommand(id, evidenceId), ct);
+        return NoContent();
+    }
+
+    /// <summary>Links the record to the nonconformance raised because of it, by the nonconformance's number.</summary>
+    [HttpPut("{id:guid}/nonconformance")]
+    [RequirePermission(PermissionCatalog.Registers, PermissionAction.Edit)]
+    public async Task<IActionResult> LinkNonconformance(Guid id, LinkRegisterRecordNcRequest request, CancellationToken ct)
+    {
+        await sender.Send(new LinkRegisterRecordNcCommand(id, request.NcRef), ct);
+        return NoContent();
+    }
+
+    [HttpDelete("{id:guid}/nonconformance")]
+    [RequirePermission(PermissionCatalog.Registers, PermissionAction.Edit)]
+    public async Task<IActionResult> UnlinkNonconformance(Guid id, CancellationToken ct)
+    {
+        await sender.Send(new UnlinkRegisterRecordNcCommand(id), ct);
+        return NoContent();
+    }
+
     /// <summary>Withdraws an open record; the reason is kept with it.</summary>
     [HttpPost("{id:guid}/void")]
     [RequirePermission(PermissionCatalog.Registers, PermissionAction.Void)]

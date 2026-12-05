@@ -3417,10 +3417,11 @@ export interface RegisterStage { key: string; label: RegisterText; }
 /** One version of a register: what a record of it holds and the stages it passes through. */
 export interface RegisterDefinition {
   id: string; code: string; version: number; name: RegisterText; refPrefix: string; frameworks: string[];
-  fields: RegisterField[]; stages: RegisterStage[];
+  fields: RegisterField[]; stages: RegisterStage[]; confidential: boolean;
 }
 export interface RegisterSummary {
   code: string; name: RegisterText; refPrefix: string; frameworks: string[]; openRecords: number; totalRecords: number;
+  confidential: boolean;
 }
 export type RegisterRecordStatus = 'Open' | 'Closed' | 'Voided';
 export const REGISTER_RECORD_STATUSES: readonly RegisterRecordStatus[] = ['Open', 'Closed', 'Voided'];
@@ -3432,9 +3433,12 @@ export interface RegisterRecordListItem {
   status: RegisterRecordStatus; ownerUserId: string | null; dueDate: string | null; createdAtUtc: string;
 }
 export interface RegisterStageChange { fromStage: string; toStage: string; byUserId: string; atUtc: string; comment: string | null; }
+/** A stored file attached to a record as evidence. */
+export interface RegisterEvidence { id: string; fileId: string; fileName: string; addedByUserId: string; addedAtUtc: string; }
 /** A record with the definition version it was captured under. */
 export interface RegisterRecordDetail {
   id: string; recordRef: string; title: string; values: Record<string, string>; stageKey: string;
   status: RegisterRecordStatus; ownerUserId: string | null; dueDate: string | null; voidReason: string | null;
   createdAtUtc: string; createdBy: string | null; definition: RegisterDefinition; history: RegisterStageChange[];
+  evidence: RegisterEvidence[]; linkedNcId: string | null; linkedNcRef: string | null;
 }

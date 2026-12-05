@@ -39,7 +39,7 @@ public sealed class RegisterRecordIntegrityTests(RealPostgresFixture fx)
     }
 
     [SkippableFact]
-    public async Task Both_tenant_tables_force_row_level_security()
+    public async Task Every_register_tenant_table_forces_row_level_security()
     {
         Skip.IfNot(fx.Available, fx.Unavailable ?? "PostgreSQL unavailable");
 
@@ -48,10 +48,11 @@ public sealed class RegisterRecordIntegrityTests(RealPostgresFixture fx)
             .SqlQueryRaw<string>(
                 "SELECT relname || ':' || relrowsecurity || ':' || relforcerowsecurity AS \"Value\" FROM pg_class c "
                 + "JOIN pg_namespace n ON n.oid = c.relnamespace "
-                + "WHERE n.nspname = 'qams' AND relname IN ('register_record', 'register_stage_change') ORDER BY relname")
+                + "WHERE n.nspname = 'qams' AND relname IN ('register_evidence', 'register_record', 'register_stage_change') ORDER BY relname")
             .ToListAsync();
 
-        flags.Should().Equal("register_record:true:true", "register_stage_change:true:true");
+        flags.Should().Equal(
+            "register_evidence:true:true", "register_record:true:true", "register_stage_change:true:true");
     }
 
     [SkippableFact]
@@ -106,6 +107,40 @@ public sealed class RegisterRecordIntegrityTests(RealPostgresFixture fx)
             "DELETE FROM qams.register_record WHERE id = {0}", record.Id);
         (await Assert.ThrowsAsync<PostgresException>(delete))
             .SqlState.Should().Be(CheckViolation, "a closed register record cannot be deleted");
+
+        await tx.RollbackAsync();
+    }
+
+    [SkippableFact]
+    public async Task The_database_refuses_a_link_to_a_nonconformance_that_is_not_this_clients_and_a_doubled_evidence_file()
+    {
+        Skip.IfNot(fx.Available, fx.Unavailable ?? "PostgreSQL unavailable");
+
+        using var db = fx.CreateContext(out var ctx);
+        ctx.Elevate();
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var tenant = Guid.CreateVersion7();
+
+        var definition = ProbeDefinition();
+        db.RegisterDefinitions.Add(definition);
+        var record = ProbeRecord(definition, tenant, "PRB-ITEST-0002");
+        record.AttachEvidence(Guid.CreateVersion7(), "certificate.pdf", Guid.CreateVersion7(), At);
+        db.RegisterRecords.Add(record);
+        await db.SaveChangesAsync();
+
+        await db.Database.ExecuteSqlRawAsync("SAVEPOINT probe");
+        var dangling = () => db.Database.ExecuteSqlRawAsync(
+            "UPDATE qams.register_record SET linked_nc_id = gen_random_uuid() WHERE id = {0}", record.Id);
+        (await Assert.ThrowsAsync<PostgresException>(dangling))
+            .SqlState.Should().Be("23503", "a record can only point at a nonconformance of its own client");
+        await db.Database.ExecuteSqlRawAsync("ROLLBACK TO SAVEPOINT probe");
+
+        var doubled = () => db.Database.ExecuteSqlRawAsync(
+            "INSERT INTO qams.register_evidence (id, tenant_id, file_id, file_name, added_by_user_id, added_at_utc, register_record_id) "
+            + "SELECT gen_random_uuid(), tenant_id, file_id, 'again.pdf', added_by_user_id, added_at_utc, register_record_id "
+            + "FROM qams.register_evidence WHERE register_record_id = {0}", record.Id);
+        (await Assert.ThrowsAsync<PostgresException>(doubled))
+            .SqlState.Should().Be(UniqueViolation, "one row per file per record");
 
         await tx.RollbackAsync();
     }

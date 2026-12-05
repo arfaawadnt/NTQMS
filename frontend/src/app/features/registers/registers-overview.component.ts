@@ -31,7 +31,10 @@ import { ListStat, ListStatsComponent } from '../../shared/ui/list-stats.compone
           <tbody>
             @for (r of facade.registers(); track r.code) {
               <tr>
-                <td><a [routerLink]="['/registers', r.code]">{{ name(r) }}</a></td>
+                <td>
+                  <a [routerLink]="['/registers', r.code]">{{ name(r) }}</a>
+                  @if (r.confidential) { <span class="pill">{{ i18n.t('reg.confidential') }}</span> }
+                </td>
                 <td><span class="code">{{ r.refPrefix }}</span></td>
                 <td class="num">{{ r.openRecords }}</td>
                 <td class="num">{{ r.totalRecords }}</td>

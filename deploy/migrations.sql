@@ -12590,5 +12590,162 @@ BEGIN
     VALUES ('20261205213532_AddRegisterEngine', '9.0.21');
     END IF;
 END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205223413_AddRegisterEvidenceAndNcLink') THEN
+    SET LOCAL app.bypass_rls = 'on';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205223413_AddRegisterEvidenceAndNcLink') THEN
+    ALTER TABLE qams.register_record ADD linked_nc_id uuid;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205223413_AddRegisterEvidenceAndNcLink') THEN
+    ALTER TABLE qams.register_record ADD linked_nc_ref character varying(30);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205223413_AddRegisterEvidenceAndNcLink') THEN
+    CREATE TABLE qams.register_evidence (
+        id uuid NOT NULL,
+        tenant_id uuid NOT NULL,
+        file_id uuid NOT NULL,
+        file_name character varying(255) NOT NULL,
+        added_by_user_id uuid NOT NULL,
+        added_at_utc timestamp with time zone NOT NULL,
+        register_record_id uuid NOT NULL,
+        CONSTRAINT pk_register_evidence PRIMARY KEY (tenant_id, id),
+        CONSTRAINT fk_register_evidence_record FOREIGN KEY (tenant_id, register_record_id) REFERENCES qams.register_record (tenant_id, id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205223413_AddRegisterEvidenceAndNcLink') THEN
+    CREATE INDEX ix_register_record_tenant_id_linked_nc_id ON qams.register_record (tenant_id, linked_nc_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205223413_AddRegisterEvidenceAndNcLink') THEN
+    CREATE UNIQUE INDEX ux_register_evidence_tenant_record_file ON qams.register_evidence (tenant_id, register_record_id, file_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205223413_AddRegisterEvidenceAndNcLink') THEN
+    ALTER TABLE qams.register_record ADD CONSTRAINT fk_register_record_linked_nonconformance FOREIGN KEY (tenant_id, linked_nc_id) REFERENCES qams.nonconformance (tenant_id, id) ON DELETE RESTRICT;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205223413_AddRegisterEvidenceAndNcLink') THEN
+    ALTER TABLE qams.register_evidence ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE qams.register_evidence FORCE ROW LEVEL SECURITY;
+    DROP POLICY IF EXISTS tenant_isolation ON qams.register_evidence;
+    CREATE POLICY tenant_isolation ON qams.register_evidence
+      FOR ALL
+      USING (tenant_id = NULLIF(current_setting('app.current_tenant', true), '')::uuid
+             OR current_setting('app.bypass_rls', true) = 'on')
+      WITH CHECK (tenant_id = NULLIF(current_setting('app.current_tenant', true), '')::uuid
+             OR current_setting('app.bypass_rls', true) = 'on');
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205223413_AddRegisterEvidenceAndNcLink') THEN
+    INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+    VALUES ('20261205223413_AddRegisterEvidenceAndNcLink', '9.0.21');
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205223511_GrantRegisterPermissions') THEN
+    SET LOCAL app.bypass_rls = 'on';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205223511_GrantRegisterPermissions') THEN
+    INSERT INTO qams.role_permission (tenant_id, role_id, permission_key)
+    SELECT r.tenant_id, r.id, k.permission_key
+    FROM qams.role r
+    CROSS JOIN (VALUES ('registers.view'), ('registers.create'), ('registers.edit'), ('registers.approve'), ('registers.void'), ('registers.export'), ('confidential-registers.view')) AS k(permission_key)
+    WHERE r.is_system AND r.normalized_name = 'TENANT ADMINISTRATOR'
+    ON CONFLICT DO NOTHING;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205223511_GrantRegisterPermissions') THEN
+    INSERT INTO qams.role_permission (tenant_id, role_id, permission_key)
+    SELECT r.tenant_id, r.id, k.permission_key
+    FROM qams.role r
+    CROSS JOIN (VALUES ('registers.view'), ('registers.create'), ('registers.edit'), ('registers.approve'), ('registers.void'), ('registers.export'), ('confidential-registers.view')) AS k(permission_key)
+    WHERE r.is_system AND r.normalized_name = 'QUALITY MANAGER'
+    ON CONFLICT DO NOTHING;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205223511_GrantRegisterPermissions') THEN
+    INSERT INTO qams.role_permission (tenant_id, role_id, permission_key)
+    SELECT r.tenant_id, r.id, k.permission_key
+    FROM qams.role r
+    CROSS JOIN (VALUES ('registers.view'), ('registers.create'), ('registers.edit'), ('registers.export')) AS k(permission_key)
+    WHERE r.is_system AND r.normalized_name = 'DEPARTMENT HEAD'
+    ON CONFLICT DO NOTHING;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205223511_GrantRegisterPermissions') THEN
+    INSERT INTO qams.role_permission (tenant_id, role_id, permission_key)
+    SELECT r.tenant_id, r.id, k.permission_key
+    FROM qams.role r
+    CROSS JOIN (VALUES ('registers.view'), ('registers.create'), ('registers.edit')) AS k(permission_key)
+    WHERE r.is_system AND r.normalized_name = 'ANALYST'
+    ON CONFLICT DO NOTHING;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205223511_GrantRegisterPermissions') THEN
+    INSERT INTO qams.role_permission (tenant_id, role_id, permission_key)
+    SELECT r.tenant_id, r.id, k.permission_key
+    FROM qams.role r
+    CROSS JOIN (VALUES ('registers.view'), ('registers.export')) AS k(permission_key)
+    WHERE r.is_system AND r.normalized_name = 'EXTERNAL AUDITOR'
+    ON CONFLICT DO NOTHING;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205223511_GrantRegisterPermissions') THEN
+    INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+    VALUES ('20261205223511_GrantRegisterPermissions', '9.0.21');
+    END IF;
+END $EF$;
 COMMIT;
 

@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable, firstValueFrom } from 'rxjs';
+import { FilesApiService } from '../../core/api/files-api.service';
 import { RegistersApiService } from '../../core/api/registers-api.service';
 import {
   RegisterDefinition, RegisterRecordDetail, RegisterRecordListItem, RegisterSummary, SaveRegisterRecordRequest,
@@ -14,6 +15,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class RegistersFacade {
   private readonly api = inject(RegistersApiService);
+  private readonly files = inject(FilesApiService);
 
   private readonly _registers = signal<RegisterSummary[]>([]);
   private readonly _definition = signal<RegisterDefinition | null>(null);
@@ -94,6 +96,20 @@ export class RegistersFacade {
   async sendBack(id: string, comment: string): Promise<void> { await this.mutate(id, () => this.api.sendBack(id, comment)); }
   async close(id: string): Promise<void> { await this.mutate(id, () => this.api.close(id, null)); }
   async voidRecord(id: string, reason: string): Promise<void> { await this.mutate(id, () => this.api.void(id, reason)); }
+
+  /** Uploads the file to the object store, then attaches it to the record as evidence. */
+  async attachEvidence(id: string, file: File): Promise<void> {
+    await this.run(async () => {
+      const stored = await firstValueFrom(this.files.upload(file));
+      await firstValueFrom(this.api.attachEvidence(id, stored.id));
+      this._selected.set(await firstValueFrom(this.api.getById(id)));
+    });
+  }
+
+  async removeEvidence(id: string, evidenceId: string): Promise<void> { await this.mutate(id, () => this.api.removeEvidence(id, evidenceId)); }
+  async downloadEvidence(fileId: string, fileName: string): Promise<void> { await this.run(() => this.files.download(fileId, fileName)); }
+  async linkNonconformance(id: string, ncRef: string): Promise<void> { await this.mutate(id, () => this.api.linkNonconformance(id, ncRef)); }
+  async unlinkNonconformance(id: string): Promise<void> { await this.mutate(id, () => this.api.unlinkNonconformance(id)); }
 
   private async mutate(id: string, call: () => Observable<void>): Promise<void> {
     await this.run(async () => {

@@ -63,7 +63,7 @@ public class RegisterEngineTests
             .Select(r => RegisterDefinition.Create(r.Code, 1, r.Spec))
             .ToList();
 
-        built.Should().HaveCount(12);
+        built.Should().HaveCount(19);
         built.Select(d => d.Code).Should().OnlyHaveUniqueItems();
         built.Select(d => d.Spec.RefPrefix).Should().OnlyHaveUniqueItems();
         built.Should().OnlyContain(d => d.Spec.Fields.Any(f => f.Required), "a record with no required field can be saved empty");
@@ -310,5 +310,81 @@ public class RegisterEngineTests
         CodeOf(() => record.Advance(definition, Guid.Empty, At, null)).Should().Be("REG-040");
         record.StageKey.Should().Be("draft");
         record.History.Should().BeEmpty();
+    }
+
+    // ── Confidential registers, evidence, link to a nonconformance ───────────
+
+    [Fact]
+    public void Only_the_appraisal_staffing_and_budget_registers_are_confidential()
+    {
+        SystemRegisterCatalog.All.Where(r => r.Spec.Confidential).Select(r => r.Code).Should().BeEquivalentTo(
+            [SystemRegisterCatalog.PerformanceAppraisals, SystemRegisterCatalog.StaffingPlans, SystemRegisterCatalog.BudgetReviews]);
+    }
+
+    [Fact]
+    public void Evidence_is_attached_once_per_file_up_to_the_limit_and_recorded()
+    {
+        var record = NewRecord(Definition());
+        var file = Guid.CreateVersion7();
+
+        var id = record.AttachEvidence(file, "  certificate.pdf ", Reviewer, At);
+
+        record.Evidence.Should().ContainSingle().Which.Should().BeEquivalentTo(
+            new { Id = id, FileId = file, FileName = "certificate.pdf", AddedByUserId = Reviewer, AddedAtUtc = At });
+        record.DomainEvents.OfType<RegisterEvidenceAttached>().Should().ContainSingle();
+        CodeOf(() => record.AttachEvidence(file, "again.pdf", Reviewer, At)).Should().Be("REG-043");
+        CodeOf(() => record.AttachEvidence(Guid.Empty, "x.pdf", Reviewer, At)).Should().Be("REG-042");
+        CodeOf(() => record.AttachEvidence(Guid.CreateVersion7(), " ", Reviewer, At)).Should().Be("REG-042");
+        CodeOf(() => record.AttachEvidence(Guid.CreateVersion7(), "x.pdf", Guid.Empty, At)).Should().Be("REG-040");
+
+        for (var i = record.Evidence.Count; i < RegisterRecord.MaxEvidenceFiles; i++)
+        {
+            record.AttachEvidence(Guid.CreateVersion7(), $"file-{i}.pdf", Reviewer, At);
+        }
+
+        CodeOf(() => record.AttachEvidence(Guid.CreateVersion7(), "one-too-many.pdf", Reviewer, At)).Should().Be("REG-044");
+    }
+
+    [Fact]
+    public void Evidence_is_removed_only_from_an_open_record()
+    {
+        var definition = Definition();
+        var record = NewRecord(definition);
+        var id = record.AttachEvidence(Guid.CreateVersion7(), "certificate.pdf", Reviewer, At);
+
+        CodeOf(() => record.RemoveEvidence(Guid.CreateVersion7())).Should().Be("REG-045");
+
+        record.Advance(definition, Reviewer, At, null);
+        record.Close(definition, Reviewer, At, null);
+
+        CodeOf(() => record.RemoveEvidence(id)).Should().Be("REG-031");
+        CodeOf(() => record.AttachEvidence(Guid.CreateVersion7(), "late.pdf", Reviewer, At)).Should().Be("REG-031");
+        record.Evidence.Should().ContainSingle();
+    }
+
+    [Fact]
+    public void A_record_points_at_one_nonconformance_and_the_link_is_recorded()
+    {
+        var definition = Definition();
+        var record = NewRecord(definition);
+        var nc = Guid.CreateVersion7();
+
+        CodeOf(() => record.UnlinkNonconformance()).Should().Be("REG-047");
+        CodeOf(() => record.LinkNonconformance(Guid.Empty, "NC-1")).Should().Be("REG-046");
+        CodeOf(() => record.LinkNonconformance(nc, " ")).Should().Be("REG-046");
+
+        record.LinkNonconformance(nc, " NC-2026-0007 ");
+        record.LinkNonconformance(nc, "NC-2026-0007");
+
+        record.LinkedNcId.Should().Be(nc);
+        record.LinkedNcRef.Should().Be("NC-2026-0007");
+        record.DomainEvents.OfType<RegisterRecordLinkedToNc>().Should().ContainSingle("linking the same nonconformance again records nothing");
+
+        record.UnlinkNonconformance();
+        record.LinkedNcId.Should().BeNull();
+        record.DomainEvents.OfType<RegisterRecordUnlinkedFromNc>().Should().ContainSingle().Which.NcId.Should().Be(nc);
+
+        record.Void("Entered by mistake");
+        CodeOf(() => record.LinkNonconformance(nc, "NC-2026-0007")).Should().Be("REG-031");
     }
 }

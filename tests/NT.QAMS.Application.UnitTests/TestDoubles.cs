@@ -36,3 +36,21 @@ public sealed class FakeRefGenerator : IReferenceNumberGenerator
     public Task<string> NextAsync(Guid tenantId, string refType, CancellationToken ct) =>
         Task.FromResult($"{refType}-2026-{++_value:0000}");
 }
+
+/// <summary>A tenant user's resolved privileges: exactly the permission keys given.</summary>
+public sealed class FakeUserPrivileges(params string[] permissions) : IUserPrivileges
+{
+    public bool IsResolved => true;
+    public bool IsPlatformAdmin => false;
+    public Guid? RoleId => null;
+    public string? RoleName => null;
+    public IReadOnlySet<string> Permissions { get; } = permissions.ToHashSet(StringComparer.Ordinal);
+    public IReadOnlySet<Guid> AllowedBranchIds => new HashSet<Guid>();
+    public IReadOnlySet<Guid> AllowedDepartmentIds => new HashSet<Guid>();
+    public bool HasBranchRestriction => false;
+    public bool HasDepartmentRestriction => false;
+    public string? PreferredLanguage => null;
+    public bool Has(string permissionKey) => Permissions.Contains(permissionKey);
+    public bool CanAccessBranch(Guid? branchId) => true;
+    public bool CanAccessDepartment(Guid? departmentId) => true;
+}

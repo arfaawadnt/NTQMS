@@ -26,7 +26,9 @@ const MAX_TITLE = 300;
     imports: [ReactiveFormsModule, DatePipe, PageHeaderComponent, StatusPillComponent, UserSelectComponent, RegisterFieldsComponent],
     template: `
     @if (facade.selected(); as r) {
-      <qams-page-header [title]="r.recordRef + ' — ' + r.title" [subtitle]="i18n.label(r.definition.name, null)" />
+      <qams-page-header [title]="r.recordRef + ' — ' + r.title" [subtitle]="i18n.label(r.definition.name, null)">
+        @if (r.definition.confidential) { <span class="pill">{{ i18n.t('reg.confidential') }}</span> }
+      </qams-page-header>
 
       <ol class="stages" [attr.aria-label]="i18n.t('reg.stage')">
         @for (s of r.definition.stages; track s.key; let i = $index) {
@@ -99,6 +101,49 @@ const MAX_TITLE = 300;
       }
 
       <section class="card">
+        <h3>{{ i18n.t('reg.evidence') }}</h3>
+        @if (r.evidence.length === 0) { <p class="muted">{{ i18n.t('reg.noEvidence') }}</p> }
+        @for (e of r.evidence; track e.id) {
+          <div class="row-item">
+            <span>{{ e.fileName }}<br><span class="muted small">{{ org.userName(e.addedByUserId) || '—' }} · {{ e.addedAtUtc | date:'medium' }}</span></span>
+            <span class="row-actions">
+              <button class="link" (click)="facade.downloadEvidence(e.fileId, e.fileName)">{{ i18n.t('reg.download') }}</button>
+              @if (r.status === 'Open' && perms.can('registers.edit')) {
+                <button class="link danger-link" (click)="facade.removeEvidence(r.id, e.id)">{{ i18n.t('reg.remove') }}</button>
+              }
+            </span>
+          </div>
+        }
+        @if (r.status === 'Open' && perms.can('registers.edit')) {
+          <label class="attach">
+            <span class="muted">{{ facade.loading() ? i18n.t('reg.attaching') : i18n.t('reg.attach') }}</span>
+            <input type="file" [disabled]="facade.loading()" (change)="attach(r.id, $event)" [attr.aria-label]="i18n.t('reg.attach')" />
+          </label>
+        }
+      </section>
+
+      <section class="card">
+        <h3>{{ i18n.t('reg.nc') }}</h3>
+        @if (r.linkedNcRef) {
+          <div class="row-item">
+            <span class="code">{{ r.linkedNcRef }}</span>
+            @if (r.status === 'Open' && perms.can('registers.edit')) {
+              <button class="link danger-link" (click)="facade.unlinkNonconformance(r.id)">{{ i18n.t('reg.unlink') }}</button>
+            }
+          </div>
+        } @else {
+          <p class="muted">{{ i18n.t('reg.noNc') }}</p>
+          @if (r.status === 'Open' && perms.can('registers.edit')) {
+            <div class="inline">
+              <input [value]="ncRef()" (input)="ncRef.set($any($event.target).value)"
+                     [placeholder]="i18n.t('reg.ncRef')" [attr.aria-label]="i18n.t('reg.ncRef')" />
+              <button type="button" [disabled]="!ncRef().trim() || facade.loading()" (click)="link(r.id)">{{ i18n.t('reg.link') }}</button>
+            </div>
+          }
+        }
+      </section>
+
+      <section class="card">
         <h3>{{ i18n.t('reg.history') }}</h3>
         @if (r.history.length === 0) { <p class="muted">{{ i18n.t('reg.noHistory') }}</p> }
         @for (h of r.history; track $index) {
@@ -136,6 +181,10 @@ const MAX_TITLE = 300;
     .row { display: flex; gap: .6rem; margin-top: 1rem; }
     .row-item { display: flex; justify-content: space-between; gap: 1rem; padding: .4rem 0; border-bottom: 1px solid var(--nt-border); }
     .small { font-size: 12px; text-align: end; }
+    .row-actions { display: flex; gap: .8rem; align-items: center; }
+    .attach { display: flex; flex-direction: column; gap: .3rem; margin-top: .6rem; }
+    .inline { display: flex; gap: .6rem; }
+    .inline input { flex: 1; }
     button { width: auto; }
   `]
 })
@@ -149,6 +198,7 @@ export class RegisterDetailComponent implements OnInit, OnChanges {
 
   readonly id = input.required<string>();
   readonly editing = signal(false);
+  readonly ncRef = signal('');
 
   readonly stageIndex = computed(() => {
     const record = this.facade.selected();
@@ -212,6 +262,20 @@ export class RegisterDetailComponent implements OnInit, OnChanges {
       dueDate: raw.dueDate || null,
     });
     if (saved) { this.editing.set(false); }
+  }
+
+  /** Uploads the chosen file and attaches it; the input is cleared so the same file can be chosen again. */
+  async attach(id: string, event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) { return; }
+    await this.facade.attachEvidence(id, file);
+    input.value = '';
+  }
+
+  async link(id: string): Promise<void> {
+    await this.facade.linkNonconformance(id, this.ncRef().trim());
+    if (!this.facade.error()) { this.ncRef.set(''); }
   }
 
   async sendBack(id: string): Promise<void> {

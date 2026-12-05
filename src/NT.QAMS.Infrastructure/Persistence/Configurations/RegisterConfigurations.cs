@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using NT.QAMS.Domain.Improvement;
 using NT.QAMS.Domain.Registers;
 
 namespace NT.QAMS.Infrastructure.Persistence.Configurations;
@@ -70,6 +71,14 @@ public sealed class RegisterRecordConfiguration : IEntityTypeConfiguration<Regis
         builder.Property(r => r.StageKey).HasMaxLength(RegisterDefinition.MaxCodeLength);
         builder.Property(r => r.Status).HasConversion<string>().HasMaxLength(20);
         builder.Property(r => r.VoidReason);
+        builder.Property(r => r.LinkedNcRef).HasMaxLength(RegisterRecord.MaxRefLength);
+
+        // Tenant-composite: a record can only point at a nonconformance of its own client.
+        builder.HasOne<Nonconformance>().WithMany()
+            .HasForeignKey(r => new { r.TenantId, r.LinkedNcId })
+            .HasPrincipalKey(n => new { n.TenantId, n.Id })
+            .OnDelete(DeleteBehavior.Restrict)
+            .HasConstraintName("fk_register_record_linked_nonconformance");
 
         builder.Property(r => r.Values)
             .HasColumnName("field_values")
@@ -97,6 +106,19 @@ public sealed class RegisterRecordConfiguration : IEntityTypeConfiguration<Regis
             h.Property(x => x.FromStage).HasMaxLength(RegisterDefinition.MaxCodeLength);
             h.Property(x => x.ToStage).HasMaxLength(RegisterDefinition.MaxCodeLength);
             h.Property(x => x.Comment);
+        });
+
+        builder.OwnsMany(r => r.Evidence, e =>
+        {
+            e.ToTable("register_evidence", "qams");
+            e.Property<Guid>("TenantId");
+            e.WithOwner().HasForeignKey("TenantId", "register_record_id")
+                .HasConstraintName("fk_register_evidence_record");
+            e.HasKey("TenantId", "Id");
+            e.Property(x => x.FileName).HasMaxLength(RegisterRecord.MaxFileNameLength);
+            // One row per file per record — the aggregate guard (REG-043) is first-line.
+            e.HasIndex("TenantId", "register_record_id", nameof(RegisterEvidence.FileId)).IsUnique()
+                .HasDatabaseName("ux_register_evidence_tenant_record_file");
         });
 
         builder.Ignore(r => r.DomainEvents);

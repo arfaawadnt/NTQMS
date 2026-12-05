@@ -13,6 +13,16 @@ public sealed record SystemRegister(string Code, RegisterSpec Spec);
 /// system. Reagent lot acceptance records the quality decision on a lot, not how
 /// much of it is on the shelf.
 /// </para>
+/// <para>
+/// Four registers record what follows a failure in another module — an
+/// out-of-tolerance instrument, a QC rule violation, an examination with no PT
+/// scheme, a measurand's traceability. They name the instrument, run or
+/// examination by reference text; they do not link to its record.
+/// </para>
+/// <para>
+/// Three registers are confidential (appraisals, staffing, budget): see
+/// <see cref="RegisterSpec.Confidential"/>.
+/// </para>
 /// </summary>
 public static class SystemRegisterCatalog
 {
@@ -32,11 +42,26 @@ public static class SystemRegisterCatalog
     public const string Opportunities = "opportunities";
     public const string LisValidations = "lis-validations";
     public const string InterfaceVerifications = "interface-verifications";
+    public const string OotImpactAssessments = "oot-impact-assessments";
+    public const string QcExceptions = "qc-exceptions";
+    public const string AlternativeAssessments = "alternative-assessments";
+    public const string TraceabilityChains = "traceability-chains";
+    public const string PerformanceAppraisals = "performance-appraisals";
+    public const string StaffingPlans = "staffing-plans";
+    public const string BudgetReviews = "budget-reviews";
 
     private static readonly string[] AllFrameworks = [];
     private static readonly string[] WhoAndIso = [FrameworkWho, FrameworkIso];
     private static readonly string[] IsoAndGahar = [FrameworkIso, FrameworkGahar];
     private static readonly string[] IsoOnly = [FrameworkIso];
+    private static readonly string[] GaharOnly = [FrameworkGahar];
+
+    private static readonly (string Value, string En, string Ar, string Fr)[] PatientImpact =
+    [
+        ("none", "None", "لا يوجد", "Aucun"),
+        ("possible", "Possible", "محتمل", "Possible"),
+        ("confirmed", "Confirmed", "مؤكد", "Confirmé"),
+    ];
 
     /// <summary>Draft, then review, then approval — for records someone other than the author accepts.</summary>
     private static readonly RegisterStage[] ReviewPipeline =
@@ -290,6 +315,132 @@ public static class SystemRegisterCatalog
                 LongText("action", "Action taken", "الإجراء المتخذ", "Action entreprise"),
             ],
             LogPipeline)),
+
+        new(OotImpactAssessments, new RegisterSpec(
+            T("Out-of-Tolerance Impact Assessments", "تقييمات أثر الخروج عن حدود السماح", "Évaluations d’impact hors tolérance"),
+            "OOT", WhoAndIso,
+            [
+                Text("equipment", "Equipment (name and number)", "الجهاز (الاسم والرقم)", "Équipement (nom et numéro)", required: true),
+                Date("event-date", "Date found out of tolerance", "تاريخ اكتشاف الخروج عن الحدود", "Date du constat hors tolérance", required: true),
+                LongText("failure", "What was found", "ما تم اكتشافه", "Constat", required: true),
+                Date("last-known-good", "Last date known to be in tolerance", "آخر تاريخ معروف ضمن الحدود", "Dernière date connue dans les tolérances"),
+                LongText("results-affected", "Results that may be affected", "النتائج التي قد تتأثر", "Résultats susceptibles d’être affectés", required: true),
+                Choice("patient-impact", "Impact on patient results", "الأثر على نتائج المرضى", "Impact sur les résultats des patients", required: true, PatientImpact),
+                LongText("action", "Action taken", "الإجراء المتخذ", "Action entreprise", required: true),
+                YesNo("users-notified", "Users of affected results notified", "تم إبلاغ مستخدمي النتائج المتأثرة", "Utilisateurs des résultats concernés informés"),
+            ],
+            ReviewPipeline)),
+
+        new(QcExceptions, new RegisterSpec(
+            T("QC Exceptions", "استثناءات ضبط الجودة", "Exceptions de contrôle de qualité"),
+            "QCX", AllFrameworks,
+            [
+                Text("analyte", "Examination or analyte", "الفحص أو المُحلَّل", "Examen ou analyte", required: true),
+                Text("instrument", "Instrument", "الجهاز", "Instrument"),
+                Date("run-date", "Date of the QC run", "تاريخ تشغيل ضبط الجودة", "Date de la série de CQ", required: true),
+                Text("rule-violated", "Rule violated", "القاعدة المخالَفة", "Règle enfreinte", required: true),
+                YesNo("results-held", "Patient results held", "تم حجز نتائج المرضى", "Résultats des patients retenus", required: true),
+                Choice("patient-impact", "Impact on patient results", "الأثر على نتائج المرضى", "Impact sur les résultats des patients", required: true, PatientImpact),
+                LongText("root-cause", "Cause", "السبب", "Cause"),
+                LongText("corrective-action", "Corrective action", "الإجراء التصحيحي", "Action corrective", required: true),
+                Text("released-by", "Results released by", "أفرج عن النتائج", "Résultats libérés par"),
+            ],
+            ReviewPipeline)),
+
+        new(AlternativeAssessments, new RegisterSpec(
+            T("Alternative Assessments", "التقييمات البديلة", "Évaluations alternatives"),
+            "ALT", AllFrameworks,
+            [
+                Text("examination", "Examination", "الفحص", "Examen", required: true),
+                LongText("reason", "Why no PT / EQA scheme is used", "سبب عدم استخدام برنامج اختبار كفاءة", "Raison de l’absence de programme d’EEQ", required: true),
+                Choice("method", "Method of assessment", "طريقة التقييم", "Méthode d’évaluation", required: true,
+                    ("split-sample", "Split sample with another laboratory", "عينة مقسومة مع مختبر آخر", "Échantillon partagé avec un autre laboratoire"),
+                    ("reference-material", "Reference material", "مادة مرجعية", "Matériau de référence"),
+                    ("inter-instrument", "Comparison between instruments", "مقارنة بين الأجهزة", "Comparaison entre instruments"),
+                    ("clinical-correlation", "Clinical correlation", "ارتباط سريري", "Corrélation clinique"),
+                    ("other", "Other", "أخرى", "Autre")),
+                Date("performed-on", "Date performed", "تاريخ التنفيذ", "Date de réalisation", required: true),
+                Text("acceptance-criteria", "Acceptance criteria", "معايير القبول", "Critères d’acceptation", required: true),
+                Choice("result", "Result", "النتيجة", "Résultat", required: true,
+                    ("acceptable", "Acceptable", "مقبول", "Acceptable"),
+                    ("not-acceptable", "Not acceptable", "غير مقبول", "Non acceptable")),
+                LongText("action", "Action taken", "الإجراء المتخذ", "Action entreprise"),
+            ],
+            LogPipeline)),
+
+        new(TraceabilityChains, new RegisterSpec(
+            T("Metrological Traceability", "السلسلة المترولوجية للإسناد", "Traçabilité métrologique"),
+            "MTC", IsoOnly,
+            [
+                Text("measurand", "Measurand", "المقدار المقيس", "Mesurande", required: true),
+                Text("procedure", "Measurement procedure", "إجراء القياس", "Procédure de mesure", required: true),
+                Text("calibrator", "Calibrator", "المعايِر", "Étalon de travail", required: true),
+                Text("traceable-to", "Traceable to", "مُسنَد إلى", "Raccordé à", required: true),
+                Choice("level", "Highest level reached", "أعلى مستوى إسناد", "Niveau le plus élevé atteint", required: true,
+                    ("si-units", "SI units", "وحدات النظام الدولي", "Unités SI"),
+                    ("international-conventional", "International conventional reference", "مرجع اصطلاحي دولي", "Référence conventionnelle internationale"),
+                    ("manufacturer-standard", "Manufacturer’s standard", "معيار الشركة المصنّعة", "Étalon du fabricant"),
+                    ("consensus", "Consensus value", "قيمة توافقية", "Valeur consensuelle")),
+                Text("certificate", "Reference certificate", "شهادة المرجع", "Certificat de référence"),
+                Text("calibrator-uncertainty", "Uncertainty of the calibrator", "عدم يقين المعايِر", "Incertitude de l’étalon"),
+                Date("review-date", "Next review", "المراجعة القادمة", "Prochaine revue"),
+            ],
+            ReviewPipeline)),
+
+        new(PerformanceAppraisals, new RegisterSpec(
+            T("Performance Appraisals", "تقييمات الأداء", "Évaluations de performance"),
+            "PAP", GaharOnly,
+            [
+                Text("staff-member", "Staff member", "الموظف", "Membre du personnel", required: true),
+                Text("job-title", "Job title", "المسمى الوظيفي", "Fonction"),
+                Date("period-from", "Period from", "الفترة من", "Période du", required: true),
+                Date("period-to", "Period to", "الفترة إلى", "Période au", required: true),
+                Text("appraiser", "Appraiser", "القائم بالتقييم", "Évaluateur", required: true),
+                Choice("rating", "Overall rating", "التقدير العام", "Appréciation globale", required: true,
+                    ("exceeds", "Exceeds expectations", "يفوق التوقعات", "Dépasse les attentes"),
+                    ("meets", "Meets expectations", "يحقق التوقعات", "Répond aux attentes"),
+                    ("partially-meets", "Partially meets expectations", "يحقق التوقعات جزئياً", "Répond partiellement aux attentes"),
+                    ("does-not-meet", "Does not meet expectations", "لا يحقق التوقعات", "Ne répond pas aux attentes")),
+                LongText("strengths", "Strengths", "نقاط القوة", "Points forts"),
+                LongText("development-needs", "Development needs", "احتياجات التطوير", "Besoins de développement"),
+                LongText("agreed-actions", "Agreed actions", "الإجراءات المتفق عليها", "Actions convenues"),
+                Date("next-appraisal", "Next appraisal", "التقييم القادم", "Prochaine évaluation"),
+            ],
+            ReviewPipeline,
+            Confidential: true)),
+
+        new(StaffingPlans, new RegisterSpec(
+            T("Staffing Plans", "خطط القوى العاملة", "Plans d’effectifs"),
+            "STP", GaharOnly,
+            [
+                Text("unit", "Unit or section", "الوحدة أو القسم", "Unité ou section", required: true),
+                Text("period", "Planning period", "فترة التخطيط", "Période de planification", required: true),
+                LongText("workload-basis", "Workload the plan is based on", "حجم العمل الذي بُنيت عليه الخطة", "Charge de travail de référence", required: true),
+                Number("required-staff", "Staff required", "العدد المطلوب", "Effectif requis", required: true),
+                Number("available-staff", "Staff available", "العدد المتاح", "Effectif disponible", required: true),
+                LongText("gap-action", "Action on any gap", "الإجراء حيال أي عجز", "Action en cas d’écart"),
+                Date("review-date", "Next review", "المراجعة القادمة", "Prochaine revue", required: true),
+            ],
+            ReviewPipeline,
+            Confidential: true)),
+
+        new(BudgetReviews, new RegisterSpec(
+            T("Budget Oversight", "متابعة الموازنة", "Suivi budgétaire"),
+            "BGT", GaharOnly,
+            [
+                Text("budget-area", "Budget area", "بند الموازنة", "Poste budgétaire", required: true),
+                Text("fiscal-period", "Fiscal period", "الفترة المالية", "Période budgétaire", required: true),
+                Number("approved-amount", "Approved amount", "المبلغ المعتمد", "Montant approuvé"),
+                Number("spent-to-date", "Spent to date", "المصروف حتى تاريخه", "Dépensé à ce jour"),
+                LongText("quality-impact", "Effect on quality and safety", "الأثر على الجودة والسلامة", "Effet sur la qualité et la sécurité", required: true),
+                Choice("decision", "Decision", "القرار", "Décision", required: true,
+                    ("approved", "Approved", "معتمد", "Approuvé"),
+                    ("deferred", "Deferred", "مؤجل", "Différé"),
+                    ("rejected", "Rejected", "مرفوض", "Rejeté")),
+                Notes,
+            ],
+            ReviewPipeline,
+            Confidential: true)),
     ];
 
     private static RegisterText T(string en, string ar, string fr) => new(en, ar, fr);

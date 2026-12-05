@@ -58,12 +58,18 @@ public sealed record RegisterStage(string Key, RegisterText Label);
 /// <param name="Frameworks">Accreditation frameworks the register serves; empty means all.</param>
 /// <param name="Fields">The fields of a record, in display order.</param>
 /// <param name="Stages">The pipeline, first to last. Reaching the last stage closes the record.</param>
+/// <param name="Confidential">
+/// True for a register whose records only some staff may see (appraisals, budgets):
+/// working in it needs the confidential-registers permission on top of the
+/// ordinary register permissions.
+/// </param>
 public sealed record RegisterSpec(
     RegisterText Name,
     string RefPrefix,
     IReadOnlyList<string> Frameworks,
     IReadOnlyList<RegisterField> Fields,
-    IReadOnlyList<RegisterStage> Stages);
+    IReadOnlyList<RegisterStage> Stages,
+    bool Confidential = false);
 
 /// <summary>
 /// Control-plane aggregate: one version of one register the platform ships. NOT

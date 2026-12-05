@@ -41,6 +41,36 @@ public sealed class RegisterStageChange : Entity
     public string? Comment { get; private set; }
 }
 
+/// <summary>A stored file attached to a record as evidence.</summary>
+public sealed class RegisterEvidence : Entity
+{
+    internal RegisterEvidence(Guid fileId, string fileName, Guid addedByUserId, DateTimeOffset addedAtUtc)
+    {
+        FileId = fileId;
+        FileName = fileName;
+        AddedByUserId = addedByUserId;
+        AddedAtUtc = addedAtUtc;
+    }
+
+    private RegisterEvidence()
+    {
+        FileName = null!;
+    }
+
+    public Guid FileId { get; private set; }
+    public string FileName { get; private set; }
+    public Guid AddedByUserId { get; private set; }
+    public DateTimeOffset AddedAtUtc { get; private set; }
+}
+
+public sealed record RegisterEvidenceAttached(Guid RecordId, string RecordRef, Guid FileId, string FileName) : DomainEvent;
+
+public sealed record RegisterEvidenceRemoved(Guid RecordId, string RecordRef, Guid FileId) : DomainEvent;
+
+public sealed record RegisterRecordLinkedToNc(Guid RecordId, string RecordRef, Guid NcId, string NcRef) : DomainEvent;
+
+public sealed record RegisterRecordUnlinkedFromNc(Guid RecordId, string RecordRef, Guid NcId) : DomainEvent;
+
 public sealed record RegisterRecordCreated(Guid RecordId, string RegisterCode, string RecordRef) : DomainEvent;
 
 public sealed record RegisterRecordStageChanged(Guid RecordId, string RecordRef, string FromStage, string ToStage) : DomainEvent;
@@ -57,14 +87,21 @@ public sealed record RegisterRecordVoided(Guid RecordId, string RegisterCode, st
 /// stage at a time; reaching the last stage closes it, and a closed record cannot
 /// be edited, moved or voided — a correction is a new record.
 /// </para>
+/// <para>
+/// While it is open a record can carry evidence files and can point at the
+/// nonconformance (and so the CAPA) raised because of it.
+/// </para>
 /// </summary>
 public sealed class RegisterRecord : AggregateRoot, ITenantScoped
 {
     public const int MaxTitleLength = 300;
     public const int MaxCommentLength = 1000;
     public const int MaxRefLength = 30;
+    public const int MaxEvidenceFiles = 20;
+    public const int MaxFileNameLength = 255;
 
     private readonly List<RegisterStageChange> _history = [];
+    private readonly List<RegisterEvidence> _evidence = [];
 
     private RegisterRecord()
     {
@@ -93,7 +130,15 @@ public sealed class RegisterRecord : AggregateRoot, ITenantScoped
     public DateOnly? DueDate { get; private set; }
     public string? VoidReason { get; private set; }
 
+    /// <summary>The nonconformance raised because of this record, if any.</summary>
+    public Guid? LinkedNcId { get; private set; }
+
+    /// <summary>That nonconformance's number, kept so the record reads without a lookup.</summary>
+    public string? LinkedNcRef { get; private set; }
+
     public IReadOnlyList<RegisterStageChange> History => _history.AsReadOnly();
+
+    public IReadOnlyList<RegisterEvidence> Evidence => _evidence.AsReadOnly();
 
     public static RegisterRecord Create(
         RegisterDefinition definition,
@@ -198,6 +243,81 @@ public sealed class RegisterRecord : AggregateRoot, ITenantScoped
             ?? throw new DomainException("REG-038", "A reason is required to void a record.");
         Status = RegisterRecordStatus.Voided;
         Raise(new RegisterRecordVoided(Id, RegisterCode, RecordRef, VoidReason));
+    }
+
+    /// <summary>Attaches a stored file to an open record as evidence.</summary>
+    public Guid AttachEvidence(Guid fileId, string fileName, Guid byUserId, DateTimeOffset atUtc)
+    {
+        RequireOpen();
+        if (fileId == Guid.Empty || string.IsNullOrWhiteSpace(fileName))
+        {
+            throw new DomainException("REG-042", "An evidence file and its name are required.");
+        }
+
+        if (byUserId == Guid.Empty)
+        {
+            throw new DomainException("REG-040", "Attaching evidence must name who did it.");
+        }
+
+        if (_evidence.Any(e => e.FileId == fileId))
+        {
+            throw new DomainException("REG-043", "That file is already attached to this record.");
+        }
+
+        if (_evidence.Count >= MaxEvidenceFiles)
+        {
+            throw new DomainException("REG-044", $"A record holds at most {MaxEvidenceFiles} evidence files.");
+        }
+
+        var name = fileName.Trim();
+        var evidence = new RegisterEvidence(
+            fileId, name.Length > MaxFileNameLength ? name[..MaxFileNameLength] : name, byUserId, atUtc);
+        _evidence.Add(evidence);
+        Raise(new RegisterEvidenceAttached(Id, RecordRef, fileId, evidence.FileName));
+        return evidence.Id;
+    }
+
+    /// <summary>Detaches an evidence file from an open record. The stored file itself is kept.</summary>
+    public void RemoveEvidence(Guid evidenceId)
+    {
+        RequireOpen();
+        var evidence = _evidence.FirstOrDefault(e => e.Id == evidenceId)
+            ?? throw new DomainException("REG-045", "Evidence file not found on this record.");
+        _evidence.Remove(evidence);
+        Raise(new RegisterEvidenceRemoved(Id, RecordRef, evidence.FileId));
+    }
+
+    /// <summary>Points an open record at the nonconformance raised because of it.</summary>
+    public void LinkNonconformance(Guid ncId, string ncRef)
+    {
+        RequireOpen();
+        if (ncId == Guid.Empty || string.IsNullOrWhiteSpace(ncRef))
+        {
+            throw new DomainException("REG-046", "A nonconformance and its number are required.");
+        }
+
+        if (LinkedNcId == ncId)
+        {
+            return;
+        }
+
+        LinkedNcId = ncId;
+        LinkedNcRef = ncRef.Trim();
+        Raise(new RegisterRecordLinkedToNc(Id, RecordRef, ncId, LinkedNcRef));
+    }
+
+    /// <summary>Removes the link to a nonconformance from an open record.</summary>
+    public void UnlinkNonconformance()
+    {
+        RequireOpen();
+        if (LinkedNcId is not { } ncId)
+        {
+            throw new DomainException("REG-047", "This record is not linked to a nonconformance.");
+        }
+
+        LinkedNcId = null;
+        LinkedNcRef = null;
+        Raise(new RegisterRecordUnlinkedFromNc(Id, RecordRef, ncId));
     }
 
     private int CurrentIndex(RegisterDefinition definition)

@@ -28,6 +28,7 @@ describe('RegistersFacade', () => {
       { key: 'remarks', label: text('Remarks'), type: 'LongText', required: false, choices: [] },
     ],
     stages: [{ key: 'open', label: text('Open') }, { key: 'completed', label: text('Completed') }],
+    confidential: false,
   };
   const item = (id: string): RegisterRecordListItem => ({
     id, recordRef: `RLA-2026-${id}`, title: `Lot ${id}`, stageKey: 'open', stageLabel: text('Open'), status: 'Open',
@@ -38,7 +39,7 @@ describe('RegistersFacade', () => {
   const detail: RegisterRecordDetail = {
     id: 'r1', recordRef: 'RLA-2026-0001', title: 'Lot 1', values: { reagent: 'Glucose' }, stageKey: 'open',
     status: 'Open', ownerUserId: null, dueDate: null, voidReason: null, createdAtUtc: '2026-12-06T09:00:00Z',
-    createdBy: 'Admin', definition, history: [],
+    createdBy: 'Admin', definition, history: [], evidence: [], linkedNcId: null, linkedNcRef: null,
   };
 
   beforeEach(() => {
@@ -119,6 +120,36 @@ describe('RegistersFacade', () => {
 
     expect(await done).toBeFalse();
     expect(facade.error()).toBe("'Reagent' is required.");
+  });
+
+  it('uploads a file, attaches it as evidence and refreshes the record', async () => {
+    const files = `${environment.apiBaseUrl}/files`;
+    const done = facade.attachEvidence('r1', new File(['%PDF-1.4'], 'certificate.pdf', { type: 'application/pdf' }));
+
+    http.expectOne(files).flush({ id: 'f1', fileName: 'certificate.pdf', sha256: 'a', sizeBytes: 8 });
+    await tick();
+    const attach = http.expectOne(`${records}/r1/evidence`);
+    expect(attach.request.body).toEqual({ fileId: 'f1' });
+    attach.flush({ evidenceId: 'e1' });
+    await tick();
+    http.expectOne(`${records}/r1`).flush({
+      ...detail,
+      evidence: [{ id: 'e1', fileId: 'f1', fileName: 'certificate.pdf', addedByUserId: 'u1', addedAtUtc: '2026-12-06T09:00:00Z' }],
+    });
+    await done;
+
+    expect(facade.selected()?.evidence.map((e) => e.fileName)).toEqual(['certificate.pdf']);
+  });
+
+  it('keeps the record as it was and shows the reason when a nonconformance number is not found', async () => {
+    const done = facade.linkNonconformance('r1', 'NC-0000-0000');
+    http.expectOne(`${records}/r1/nonconformance`).flush(
+      { title: "No nonconformance has the number 'NC-0000-0000'.", code: 'REG-048' },
+      { status: 422, statusText: 'Unprocessable Entity' });
+    await done;
+
+    expect(facade.error()).toBe("No nonconformance has the number 'NC-0000-0000'.");
+    expect(facade.selected()).toBeNull();
   });
 
   it('builds one control per field, required where the register says so, and sends empty fields as null', () => {

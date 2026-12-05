@@ -82,6 +82,13 @@ export const PAGE_CATALOGUE: readonly PageEntry[] = [
   { page: 'reg-opportunities', path: '/registers/opportunities', icon: 'register', label: 'nav.reg.opportunities', group: 'registers', permission: 'registers.view' },
   { page: 'reg-lis-validations', path: '/registers/lis-validations', icon: 'register', label: 'nav.reg.lisValidations', group: 'registers', permission: 'registers.view' },
   { page: 'reg-interface-verifications', path: '/registers/interface-verifications', icon: 'register', label: 'nav.reg.interfaceVerifications', group: 'registers', permission: 'registers.view' },
+  { page: 'reg-oot-impact-assessments', path: '/registers/oot-impact-assessments', icon: 'register', label: 'nav.reg.ootImpactAssessments', group: 'registers', permission: 'registers.view' },
+  { page: 'reg-qc-exceptions', path: '/registers/qc-exceptions', icon: 'register', label: 'nav.reg.qcExceptions', group: 'registers', permission: 'registers.view' },
+  { page: 'reg-alternative-assessments', path: '/registers/alternative-assessments', icon: 'register', label: 'nav.reg.alternativeAssessments', group: 'registers', permission: 'registers.view' },
+  { page: 'reg-traceability-chains', path: '/registers/traceability-chains', icon: 'register', label: 'nav.reg.traceabilityChains', group: 'registers', permission: 'registers.view' },
+  { page: 'reg-performance-appraisals', path: '/registers/performance-appraisals', icon: 'register', label: 'nav.reg.performanceAppraisals', group: 'registers', permission: 'confidential-registers.view' },
+  { page: 'reg-staffing-plans', path: '/registers/staffing-plans', icon: 'register', label: 'nav.reg.staffingPlans', group: 'registers', permission: 'confidential-registers.view' },
+  { page: 'reg-budget-reviews', path: '/registers/budget-reviews', icon: 'register', label: 'nav.reg.budgetReviews', group: 'registers', permission: 'confidential-registers.view' },
 
   { page: 'patient-safety', path: '/patient-safety', icon: 'patientSafety', label: 'nav.patientSafety', group: 'clinical' },
   { page: 'infection-control', path: '/infection-control', icon: 'infectionControl', label: 'nav.infectionControl', group: 'clinical' },

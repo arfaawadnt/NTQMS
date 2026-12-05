@@ -55,6 +55,24 @@ export class RegistersApiService {
     return this.http.post<void>(`${this.records}/${id}/close`, { comment });
   }
 
+  attachEvidence(id: string, fileId: string): Observable<{ evidenceId: string }> {
+    return this.http.post<{ evidenceId: string }>(`${this.records}/${id}/evidence`, { fileId });
+  }
+
+  /** A DELETE: the change-reason interceptor asks the user for the reason. */
+  removeEvidence(id: string, evidenceId: string): Observable<void> {
+    return this.http.delete<void>(`${this.records}/${id}/evidence/${evidenceId}`);
+  }
+
+  linkNonconformance(id: string, ncRef: string): Observable<void> {
+    return this.http.put<void>(`${this.records}/${id}/nonconformance`, { ncRef });
+  }
+
+  /** A DELETE: the change-reason interceptor asks the user for the reason. */
+  unlinkNonconformance(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.records}/${id}/nonconformance`);
+  }
+
   void(id: string, reason: string): Observable<void> {
     return this.http.post<void>(`${this.records}/${id}/void`, { reason });
   }

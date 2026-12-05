@@ -103,7 +103,7 @@ public sealed class RegisterEndpointTests(QamsWebAppFactory factory)
         var (_, admin) = await ProvisionAsync();
 
         var registers = await admin.GetFromJsonAsync<JsonElement>("/api/registers");
-        registers.GetArrayLength().Should().Be(12);
+        registers.GetArrayLength().Should().Be(19, "the administrator also sees the confidential registers");
 
         var definition = await admin.GetFromJsonAsync<JsonElement>(Lots);
         definition.GetProperty("refPrefix").GetString().Should().Be("RLA");
@@ -202,5 +202,96 @@ public sealed class RegisterEndpointTests(QamsWebAppFactory factory)
             .StatusCode.Should().Be(HttpStatusCode.NoContent);
         (await admin.GetFromJsonAsync<JsonElement>($"/api/register-records/{id}")).GetProperty("title").GetString()
             .Should().Be("Glucose lot L-2291", "the refused edits changed nothing");
+    }
+
+    [Fact]
+    public async Task Confidential_registers_are_open_to_the_administrator_and_closed_to_an_analyst()
+    {
+        var (slug, admin) = await ProvisionAsync();
+        var analyst = await UserInRoleAsync(slug, admin, "Analyst");
+        const string appraisals = "/api/registers/performance-appraisals";
+        var appraisal = new
+        {
+            title = "Appraisal 2026",
+            values = new Dictionary<string, string?>
+            {
+                ["staff-member"] = "A. Analyst",
+                ["period-from"] = "2026-01-01",
+                ["period-to"] = "2026-12-31",
+                ["appraiser"] = "Lab Director",
+                ["rating"] = "meets",
+            },
+            ownerUserId = (Guid?)null,
+            dueDate = (string?)null,
+        };
+        var id = await IdOf(await admin.PostAsJsonAsync($"{appraisals}/records", appraisal));
+
+        var offered = await analyst.GetFromJsonAsync<JsonElement>("/api/registers");
+        offered.EnumerateArray().Select(r => r.GetProperty("code").GetString())
+            .Should().NotContain(["performance-appraisals", "staffing-plans", "budget-reviews"]).And.HaveCount(16);
+
+        foreach (var attempt in new Func<Task<HttpResponseMessage>>[]
+        {
+            () => analyst.GetAsync(appraisals),
+            () => analyst.GetAsync($"{appraisals}/records"),
+            () => analyst.GetAsync($"/api/register-records/{id}"),
+            () => analyst.PostAsJsonAsync($"{appraisals}/records", appraisal),
+            () => analyst.PutAsJsonAsync($"/api/register-records/{id}", appraisal),
+        })
+        {
+            var response = await attempt();
+            response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+            (await CodeOf(response)).Should().Be("AUTHZ-016");
+        }
+    }
+
+    [Fact]
+    public async Task Evidence_and_a_nonconformance_are_attached_to_an_open_record_over_http()
+    {
+        var (_, admin) = await ProvisionAsync();
+        var id = await IdOf(await admin.PostAsJsonAsync($"{Lots}/records", Lot()));
+
+        using var upload = new MultipartFormDataContent();
+        var pdf = new ByteArrayContent("%PDF-1.4\n% register evidence\n"u8.ToArray());
+        pdf.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
+        upload.Add(pdf, "file", "certificate.pdf");
+        var stored = await admin.PostAsync("/api/files", upload);
+        stored.StatusCode.Should().Be(HttpStatusCode.Created);
+        var fileId = (await stored.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+
+        var attached = await admin.PostAsJsonAsync($"/api/register-records/{id}/evidence", new { fileId });
+        attached.StatusCode.Should().Be(HttpStatusCode.OK);
+        var evidenceId = (await attached.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("evidenceId").GetGuid();
+        (await CodeOf(await admin.PostAsJsonAsync($"/api/register-records/{id}/evidence", new { fileId }))).Should().Be("REG-043");
+
+        (await admin.PostAsJsonAsync("/api/nonconformances", new
+        {
+            title = "Rejected reagent lot",
+            description = "Lot failed the lot-to-lot comparison.",
+            severity = 3,
+            likelihood = 2,
+            sourceType = "Internal",
+        })).EnsureSuccessStatusCode();
+        var ncRef = (await admin.GetFromJsonAsync<JsonElement>("/api/nonconformances"))
+            .GetProperty("items")[0].GetProperty("ncRef").GetString()!;
+
+        (await admin.PutAsJsonAsync($"/api/register-records/{id}/nonconformance", new { ncRef }))
+            .StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await CodeOf(await admin.PutAsJsonAsync($"/api/register-records/{id}/nonconformance", new { ncRef = "NC-0000-0000" })))
+            .Should().Be("REG-048");
+
+        var detail = await admin.GetFromJsonAsync<JsonElement>($"/api/register-records/{id}");
+        detail.GetProperty("evidence")[0].GetProperty("fileName").GetString().Should().Be("certificate.pdf");
+        detail.GetProperty("linkedNcRef").GetString().Should().Be(ncRef);
+
+        // Detaching is a DELETE, so it needs a reason for change.
+        (await admin.DeleteAsync($"/api/register-records/{id}/evidence/{evidenceId}")).IsSuccessStatusCode.Should().BeFalse();
+        using var remove = new HttpRequestMessage(HttpMethod.Delete, $"/api/register-records/{id}/evidence/{evidenceId}");
+        remove.Headers.Add("X-Change-Reason", "Wrong certificate attached.");
+        (await admin.SendAsync(remove)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        (await admin.GetFromJsonAsync<JsonElement>($"/api/register-records/{id}")).GetProperty("evidence").GetArrayLength()
+            .Should().Be(0);
+        (await admin.GetAsync($"/api/files/{fileId}")).StatusCode.Should().Be(HttpStatusCode.OK, "the stored file is kept");
     }
 }

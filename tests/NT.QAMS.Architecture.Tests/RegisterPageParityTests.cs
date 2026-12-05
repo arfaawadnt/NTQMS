@@ -48,8 +48,14 @@ public partial class RegisterPageParityTests
         registerPages.Select(p => p.Key[PagePrefix.Length..])
             .Should().Equal(SystemRegisterCatalog.All.Select(r => r.Code), "one page per register, in the register order");
         registerPages.Should().OnlyContain(p => p.StandardGroup == PageCatalog.GroupRegisters);
-        registerPages.Append(PageCatalog.Find(OverviewPage)!)
-            .Should().OnlyContain(p => p.RequiredPermission == "registers.view");
+        PageCatalog.Find(OverviewPage)!.RequiredPermission.Should().Be("registers.view");
+
+        // A confidential register's page is offered only to a role with access to confidential registers.
+        foreach (var register in SystemRegisterCatalog.All)
+        {
+            PageCatalog.Find(PagePrefix + register.Code)!.RequiredPermission.Should().Be(
+                register.Spec.Confidential ? "confidential-registers.view" : "registers.view", "register {0}", register.Code);
+        }
     }
 
     [Fact]

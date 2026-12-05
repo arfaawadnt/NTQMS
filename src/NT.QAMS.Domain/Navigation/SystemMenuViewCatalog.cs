@@ -47,10 +47,18 @@ public static class SystemMenuViewCatalog
 
     /// <summary>Registers the GAHAR handbook has no requirement for.</summary>
     private static readonly string[] GaharLeavesOut =
-        ["reg-biosafety-risk-assessments", "reg-service-agreements", "reg-opportunities"];
+    [
+        "reg-biosafety-risk-assessments", "reg-service-agreements", "reg-opportunities",
+        "reg-oot-impact-assessments", "reg-traceability-chains",
+    ];
+
+    /// <summary>Confidential registers only the GAHAR handbook asks for.</summary>
+    private static readonly string[] GaharOnlyRegisters =
+        ["reg-performance-appraisals", "reg-staffing-plans", "reg-budget-reviews"];
 
     /// <summary>Registers the WHO quality system essentials have no requirement for.</summary>
-    private static readonly string[] WhoLeavesOut = ["reg-continuity-plans", "reg-opportunities"];
+    private static readonly string[] WhoLeavesOut =
+        ["reg-continuity-plans", "reg-opportunities", "reg-traceability-chains", .. GaharOnlyRegisters];
 
     /// <summary>Every shipped view; NT Standard first.</summary>
     public static readonly IReadOnlyList<SystemMenuViewDefinition> All =
@@ -70,8 +78,8 @@ public static class SystemMenuViewCatalog
             Module(Gahar, "apc", ["standards"], renamed: ["standards"]),
             Module(Gahar, "pcc", ["complaints", "surveys", "feedback"], renamed: ["complaints", "surveys"]),
             Module(Gahar, "das",
-                ["qc", .. MethodEvaluation, "pt-plans", "proficiency-tests", "reference-standards",
-                    "reg-reagent-lot-acceptance"],
+                ["qc", "reg-qc-exceptions", .. MethodEvaluation, "pt-plans", "proficiency-tests",
+                    "reg-alternative-assessments", "reference-standards", "reg-reagent-lot-acceptance"],
                 renamed: ["qc", "proficiency-tests"]),
             Module(Gahar, "efs",
                 ["eoc", "monitoring", "equipment", "reg-hazardous-materials", "reg-waste-management",
@@ -80,10 +88,12 @@ public static class SystemMenuViewCatalog
             Module(Gahar, "ipc", ["infection-control"]),
             Module(Gahar, "ogm",
                 ["quality-policy", "quality-objectives", "committees", "management-reviews", "suppliers",
-                    "reg-purchase-quality-reviews", "reg-referral-laboratories", "org-context", "conflicts"],
+                    "reg-purchase-quality-reviews", "reg-referral-laboratories", "reg-budget-reviews", "org-context",
+                    "conflicts"],
                 renamed: ["suppliers"]),
             Module(Gahar, "wfm",
-                ["credentialing", "competencies", "authorizations", "training", "training-catalogue"],
+                ["credentialing", "competencies", "authorizations", "training", "training-catalogue",
+                    "reg-staffing-plans", "reg-performance-appraisals"],
                 renamed: ["credentialing", "competencies"]),
             Module(Gahar, "imt",
                 ["documents", "records", "registers", "reg-external-documents", "access-reviews", "integration",
@@ -108,17 +118,19 @@ public static class SystemMenuViewCatalog
                     "conflicts"]),
             Module(Who, "qse2", ["competencies", "authorizations", "training", "training-catalogue"],
                 renamed: ["competencies"]),
-            Module(Who, "qse3", ["equipment", "reference-standards"]),
+            Module(Who, "qse3", ["equipment", "reference-standards", "reg-oot-impact-assessments"]),
             Module(Who, "qse4",
                 ["suppliers", "lot-comparisons", "reg-purchase-quality-reviews", "reg-reagent-lot-acceptance",
                     "reg-referral-laboratories"],
                 renamed: ["suppliers", "lot-comparisons"]),
-            Module(Who, "qse5", ["qc", .. MethodEvaluation.Where(p => p != "lot-comparisons")], renamed: ["qc"]),
+            Module(Who, "qse5", ["qc", "reg-qc-exceptions", .. MethodEvaluation.Where(p => p != "lot-comparisons")],
+                renamed: ["qc"]),
             Module(Who, "qse6", ["integration", "reg-lis-validations", "reg-interface-verifications"]),
             Module(Who, "qse7", ["documents", "records", "registers", "reg-external-documents"],
                 renamed: ["documents"]),
             Module(Who, "qse8", ["nonconformances"], renamed: ["nonconformances"]),
-            Module(Who, "qse9", ["audits", "audit-programs", "pt-plans", "proficiency-tests", "standards"],
+            Module(Who, "qse9",
+                ["audits", "audit-programs", "pt-plans", "proficiency-tests", "reg-alternative-assessments", "standards"],
                 renamed: ["audits", "pt-plans", "proficiency-tests", "standards"]),
             Module(Who, "qse10", ["indicators", "risks", "fmea", "changes"], renamed: ["indicators", "risks"]),
             Module(Who, "qse11", ["complaints", "surveys", "feedback", "reg-service-agreements"],
@@ -144,11 +156,11 @@ public static class SystemMenuViewCatalog
                 ["competencies", "authorizations", "training", "training-catalogue", "monitoring", "equipment",
                     "reference-standards", "suppliers", "reg-purchase-quality-reviews", "reg-referral-laboratories",
                     "reg-service-agreements", "reg-hazardous-materials", "reg-waste-management",
-                    "reg-biosafety-risk-assessments"],
+                    "reg-biosafety-risk-assessments", "reg-oot-impact-assessments", "reg-traceability-chains"],
                 renamed: ["competencies", "monitoring", "equipment", "reference-standards", "suppliers"]),
             Module(Iso, "c7",
-                ["qc", .. MethodEvaluation, "reg-reagent-lot-acceptance", "pt-plans", "proficiency-tests",
-                    "nonconformances", "complaints", "eoc", "reg-lis-validations", "reg-interface-verifications",
+                ["qc", "reg-qc-exceptions", .. MethodEvaluation, "reg-reagent-lot-acceptance", "pt-plans",
+                    "proficiency-tests", "reg-alternative-assessments", "nonconformances", "complaints", "eoc", "reg-lis-validations", "reg-interface-verifications",
                     "reg-continuity-plans"],
                 renamed: ["qc", "proficiency-tests", "nonconformances", "eoc"]),
             Module(Iso, "c8",
@@ -158,7 +170,7 @@ public static class SystemMenuViewCatalog
                 renamed: ["documents", "records", "changes", "indicators", "surveys", "audits", "standards"]),
             Administration(except: []),
         ],
-        Hidden: [.. HospitalOnly, "committees"]);
+        Hidden: [.. HospitalOnly, "committees", .. GaharOnlyRegisters]);
 
     /// <summary>A framework module; <paramref name="renamed"/> pages take the view's own name.</summary>
     private static MenuViewGroup Module(string view, string key, string[] pages, string[]? renamed = null) =>

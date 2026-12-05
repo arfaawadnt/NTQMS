@@ -22,7 +22,8 @@ public sealed record RegisterDefinitionDto(
     string RefPrefix,
     IReadOnlyList<string> Frameworks,
     IReadOnlyList<RegisterFieldDto> Fields,
-    IReadOnlyList<RegisterStageDto> Stages);
+    IReadOnlyList<RegisterStageDto> Stages,
+    bool Confidential);
 
 /// <summary>A register in the list of registers, with how many records the client holds in it.</summary>
 public sealed record RegisterSummaryDto(
@@ -31,7 +32,8 @@ public sealed record RegisterSummaryDto(
     string RefPrefix,
     IReadOnlyList<string> Frameworks,
     int OpenRecords,
-    int TotalRecords);
+    int TotalRecords,
+    bool Confidential);
 
 // ── Records ──────────────────────────────────────────────────────────────────
 
@@ -45,6 +47,14 @@ public sealed record SaveRegisterRecordRequest(
 public sealed record RegisterStageCommentRequest(string? Comment);
 
 public sealed record VoidRegisterRecordRequest(string Reason);
+
+/// <summary>Attaches a file already uploaded through the files API.</summary>
+public sealed record AttachRegisterEvidenceRequest(Guid FileId);
+
+/// <summary>Links the record to a nonconformance, named by its number (for example NC-2026-0007).</summary>
+public sealed record LinkRegisterRecordNcRequest(string NcRef);
+
+public sealed record RegisterEvidenceDto(Guid Id, Guid FileId, string FileName, Guid AddedByUserId, DateTimeOffset AddedAtUtc);
 
 public sealed record RegisterRecordListItemDto(
     Guid Id,
@@ -77,4 +87,7 @@ public sealed record RegisterRecordDetailDto(
     DateTimeOffset CreatedAtUtc,
     string? CreatedBy,
     RegisterDefinitionDto Definition,
-    IReadOnlyList<RegisterStageChangeDto> History);
+    IReadOnlyList<RegisterStageChangeDto> History,
+    IReadOnlyList<RegisterEvidenceDto> Evidence,
+    Guid? LinkedNcId,
+    string? LinkedNcRef);

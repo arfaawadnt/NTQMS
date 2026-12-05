@@ -109,6 +109,13 @@ public static class PageCatalog
         new("reg-opportunities", "nav.reg.opportunities", GroupRegisters, View(PermissionCatalog.Registers)),
         new("reg-lis-validations", "nav.reg.lisValidations", GroupRegisters, View(PermissionCatalog.Registers)),
         new("reg-interface-verifications", "nav.reg.interfaceVerifications", GroupRegisters, View(PermissionCatalog.Registers)),
+        new("reg-oot-impact-assessments", "nav.reg.ootImpactAssessments", GroupRegisters, View(PermissionCatalog.Registers)),
+        new("reg-qc-exceptions", "nav.reg.qcExceptions", GroupRegisters, View(PermissionCatalog.Registers)),
+        new("reg-alternative-assessments", "nav.reg.alternativeAssessments", GroupRegisters, View(PermissionCatalog.Registers)),
+        new("reg-traceability-chains", "nav.reg.traceabilityChains", GroupRegisters, View(PermissionCatalog.Registers)),
+        new("reg-performance-appraisals", "nav.reg.performanceAppraisals", GroupRegisters, View(PermissionCatalog.ConfidentialRegisters)),
+        new("reg-staffing-plans", "nav.reg.staffingPlans", GroupRegisters, View(PermissionCatalog.ConfidentialRegisters)),
+        new("reg-budget-reviews", "nav.reg.budgetReviews", GroupRegisters, View(PermissionCatalog.ConfidentialRegisters)),
 
         // ── Clinical governance ──────────────────────────────────────────────
         new("patient-safety", "nav.patientSafety", GroupClinical, null),

@@ -11,6 +11,8 @@ DELETE /api/outlier-screenings/{id}/points/{pointId}
 DELETE /api/precision-studies/{id}/measurements/{measurementId}
 DELETE /api/pt-plans/{id}/items/{itemId}
 DELETE /api/reference-interval-studies/{id}/samples/{sampleId}
+DELETE /api/register-records/{id}/evidence/{evidenceId}
+DELETE /api/register-records/{id}/nonconformance
 DELETE /api/standards/evidence/{evidenceId}
 DELETE /api/uncertainty-budgets/{id}/components/{componentId}
 DELETE /api/v{version}/archives/{id}/legal-hold
@@ -26,6 +28,8 @@ DELETE /api/v{version}/outlier-screenings/{id}/points/{pointId}
 DELETE /api/v{version}/precision-studies/{id}/measurements/{measurementId}
 DELETE /api/v{version}/pt-plans/{id}/items/{itemId}
 DELETE /api/v{version}/reference-interval-studies/{id}/samples/{sampleId}
+DELETE /api/v{version}/register-records/{id}/evidence/{evidenceId}
+DELETE /api/v{version}/register-records/{id}/nonconformance
 DELETE /api/v{version}/standards/evidence/{evidenceId}
 DELETE /api/v{version}/uncertainty-budgets/{id}/components/{componentId}
 GET /api/access-reviews
@@ -672,6 +676,7 @@ POST /api/reference-standards/{id}/reactivate
 POST /api/reference-standards/{id}/retire
 POST /api/register-records/{id}/advance
 POST /api/register-records/{id}/close
+POST /api/register-records/{id}/evidence
 POST /api/register-records/{id}/send-back
 POST /api/register-records/{id}/void
 POST /api/registers/{code}/records
@@ -995,6 +1000,7 @@ POST /api/v{version}/reference-standards/{id}/reactivate
 POST /api/v{version}/reference-standards/{id}/retire
 POST /api/v{version}/register-records/{id}/advance
 POST /api/v{version}/register-records/{id}/close
+POST /api/v{version}/register-records/{id}/evidence
 POST /api/v{version}/register-records/{id}/send-back
 POST /api/v{version}/register-records/{id}/void
 POST /api/v{version}/registers/{code}/records
@@ -1074,6 +1080,7 @@ PUT /api/org-context/issues/{id}
 PUT /api/qc/profiles/{id}/targets
 PUT /api/quality-policy/{id}
 PUT /api/register-records/{id}
+PUT /api/register-records/{id}/nonconformance
 PUT /api/reports/quality-health-profile
 PUT /api/roles/{id}
 PUT /api/roles/{id}/permissions
@@ -1093,6 +1100,7 @@ PUT /api/v{version}/org-context/issues/{id}
 PUT /api/v{version}/qc/profiles/{id}/targets
 PUT /api/v{version}/quality-policy/{id}
 PUT /api/v{version}/register-records/{id}
+PUT /api/v{version}/register-records/{id}/nonconformance
 PUT /api/v{version}/reports/quality-health-profile
 PUT /api/v{version}/roles/{id}
 PUT /api/v{version}/roles/{id}/permissions

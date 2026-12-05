@@ -7147,6 +7147,15 @@ namespace NT.QAMS.Infrastructure.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("due_date");
 
+                    b.Property<Guid?>("LinkedNcId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("linked_nc_id");
+
+                    b.Property<string>("LinkedNcRef")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("linked_nc_ref");
+
                     b.Property<DateTimeOffset?>("ModifiedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("modified_at_utc");
@@ -7209,6 +7218,9 @@ namespace NT.QAMS.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("DefinitionId")
                         .HasDatabaseName("ix_register_record_definition_id");
+
+                    b.HasIndex("TenantId", "LinkedNcId")
+                        .HasDatabaseName("ix_register_record_tenant_id_linked_nc_id");
 
                     b.HasIndex("TenantId", "RecordRef")
                         .IsUnique()
@@ -10943,6 +10955,58 @@ namespace NT.QAMS.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_register_record_register_definition_definition_id");
 
+                    b.HasOne("NT.QAMS.Domain.Improvement.Nonconformance", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "LinkedNcId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_register_record_linked_nonconformance");
+
+                    b.OwnsMany("NT.QAMS.Domain.Registers.RegisterEvidence", "Evidence", b1 =>
+                        {
+                            b1.Property<Guid>("TenantId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("tenant_id");
+
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<DateTimeOffset>("AddedAtUtc")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("added_at_utc");
+
+                            b1.Property<Guid>("AddedByUserId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("added_by_user_id");
+
+                            b1.Property<Guid>("FileId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("file_id");
+
+                            b1.Property<string>("FileName")
+                                .IsRequired()
+                                .HasMaxLength(255)
+                                .HasColumnType("character varying(255)")
+                                .HasColumnName("file_name");
+
+                            b1.Property<Guid>("register_record_id")
+                                .HasColumnType("uuid")
+                                .HasColumnName("register_record_id");
+
+                            b1.HasKey("TenantId", "Id")
+                                .HasName("pk_register_evidence");
+
+                            b1.HasIndex("TenantId", "register_record_id", "FileId")
+                                .IsUnique()
+                                .HasDatabaseName("ux_register_evidence_tenant_record_file");
+
+                            b1.ToTable("register_evidence", "qams");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TenantId", "register_record_id")
+                                .HasConstraintName("fk_register_evidence_record");
+                        });
+
                     b.OwnsMany("NT.QAMS.Domain.Registers.RegisterStageChange", "History", b1 =>
                         {
                             b1.Property<Guid>("TenantId")
@@ -10993,6 +11057,8 @@ namespace NT.QAMS.Infrastructure.Persistence.Migrations
                                 .HasForeignKey("TenantId", "register_record_id")
                                 .HasConstraintName("fk_register_stage_change_record");
                         });
+
+                    b.Navigation("Evidence");
 
                     b.Navigation("History");
                 });
