@@ -45,6 +45,13 @@ public static class SystemMenuViewCatalog
     private static readonly string[] HospitalOnly =
         ["incidents", "patient-safety", "infection-control", "mortality-review", "credentialing"];
 
+    /// <summary>Registers the GAHAR handbook has no requirement for.</summary>
+    private static readonly string[] GaharLeavesOut =
+        ["reg-biosafety-risk-assessments", "reg-service-agreements", "reg-opportunities"];
+
+    /// <summary>Registers the WHO quality system essentials have no requirement for.</summary>
+    private static readonly string[] WhoLeavesOut = ["reg-continuity-plans", "reg-opportunities"];
+
     /// <summary>Every shipped view; NT Standard first.</summary>
     public static readonly IReadOnlyList<SystemMenuViewDefinition> All =
     [
@@ -63,25 +70,32 @@ public static class SystemMenuViewCatalog
             Module(Gahar, "apc", ["standards"], renamed: ["standards"]),
             Module(Gahar, "pcc", ["complaints", "surveys", "feedback"], renamed: ["complaints", "surveys"]),
             Module(Gahar, "das",
-                ["qc", .. MethodEvaluation, "pt-plans", "proficiency-tests", "reference-standards"],
+                ["qc", .. MethodEvaluation, "pt-plans", "proficiency-tests", "reference-standards",
+                    "reg-reagent-lot-acceptance"],
                 renamed: ["qc", "proficiency-tests"]),
-            Module(Gahar, "efs", ["eoc", "monitoring", "equipment"], renamed: ["monitoring", "equipment"]),
+            Module(Gahar, "efs",
+                ["eoc", "monitoring", "equipment", "reg-hazardous-materials", "reg-waste-management",
+                    "reg-continuity-plans"],
+                renamed: ["monitoring", "equipment"]),
             Module(Gahar, "ipc", ["infection-control"]),
             Module(Gahar, "ogm",
                 ["quality-policy", "quality-objectives", "committees", "management-reviews", "suppliers",
-                    "org-context", "conflicts"],
+                    "reg-purchase-quality-reviews", "reg-referral-laboratories", "org-context", "conflicts"],
                 renamed: ["suppliers"]),
             Module(Gahar, "wfm",
                 ["credentialing", "competencies", "authorizations", "training", "training-catalogue"],
                 renamed: ["credentialing", "competencies"]),
-            Module(Gahar, "imt", ["documents", "records", "access-reviews", "integration"], renamed: ["documents"]),
+            Module(Gahar, "imt",
+                ["documents", "records", "registers", "reg-external-documents", "access-reviews", "integration",
+                    "reg-lis-validations", "reg-interface-verifications"],
+                renamed: ["documents"]),
             Module(Gahar, "qpi",
                 ["incidents", "nonconformances", "indicators", "risks", "fmea", "audits", "audit-programs",
                     "changes", "patient-safety", "mortality-review"],
                 renamed: ["incidents", "nonconformances", "risks", "audits"]),
             Administration(except: ["access-reviews", "integration"]),
         ],
-        Hidden: []);
+        Hidden: GaharLeavesOut);
 
     /// <summary>WHO laboratory view: one module per Quality System Essential.</summary>
     private static SystemMenuViewDefinition WhoView() => new(
@@ -95,19 +109,27 @@ public static class SystemMenuViewCatalog
             Module(Who, "qse2", ["competencies", "authorizations", "training", "training-catalogue"],
                 renamed: ["competencies"]),
             Module(Who, "qse3", ["equipment", "reference-standards"]),
-            Module(Who, "qse4", ["suppliers", "lot-comparisons"], renamed: ["suppliers", "lot-comparisons"]),
+            Module(Who, "qse4",
+                ["suppliers", "lot-comparisons", "reg-purchase-quality-reviews", "reg-reagent-lot-acceptance",
+                    "reg-referral-laboratories"],
+                renamed: ["suppliers", "lot-comparisons"]),
             Module(Who, "qse5", ["qc", .. MethodEvaluation.Where(p => p != "lot-comparisons")], renamed: ["qc"]),
-            Module(Who, "qse6", ["integration"]),
-            Module(Who, "qse7", ["documents", "records"], renamed: ["documents"]),
+            Module(Who, "qse6", ["integration", "reg-lis-validations", "reg-interface-verifications"]),
+            Module(Who, "qse7", ["documents", "records", "registers", "reg-external-documents"],
+                renamed: ["documents"]),
             Module(Who, "qse8", ["nonconformances"], renamed: ["nonconformances"]),
             Module(Who, "qse9", ["audits", "audit-programs", "pt-plans", "proficiency-tests", "standards"],
                 renamed: ["audits", "pt-plans", "proficiency-tests", "standards"]),
             Module(Who, "qse10", ["indicators", "risks", "fmea", "changes"], renamed: ["indicators", "risks"]),
-            Module(Who, "qse11", ["complaints", "surveys", "feedback"], renamed: ["complaints"]),
-            Module(Who, "qse12", ["monitoring", "eoc"], renamed: ["monitoring", "eoc"]),
+            Module(Who, "qse11", ["complaints", "surveys", "feedback", "reg-service-agreements"],
+                renamed: ["complaints"]),
+            Module(Who, "qse12",
+                ["monitoring", "eoc", "reg-hazardous-materials", "reg-waste-management",
+                    "reg-biosafety-risk-assessments"],
+                renamed: ["monitoring", "eoc"]),
             Administration(except: ["integration"]),
         ],
-        Hidden: HospitalOnly);
+        Hidden: [.. HospitalOnly, .. WhoLeavesOut]);
 
     /// <summary>ISO view: one module per ISO 15189:2022 clause 4 to 8.</summary>
     private static SystemMenuViewDefinition IsoView() => new(
@@ -120,14 +142,19 @@ public static class SystemMenuViewCatalog
                 renamed: ["org-context", "risks"]),
             Module(Iso, "c6",
                 ["competencies", "authorizations", "training", "training-catalogue", "monitoring", "equipment",
-                    "reference-standards", "suppliers"],
+                    "reference-standards", "suppliers", "reg-purchase-quality-reviews", "reg-referral-laboratories",
+                    "reg-service-agreements", "reg-hazardous-materials", "reg-waste-management",
+                    "reg-biosafety-risk-assessments"],
                 renamed: ["competencies", "monitoring", "equipment", "reference-standards", "suppliers"]),
             Module(Iso, "c7",
-                ["qc", .. MethodEvaluation, "pt-plans", "proficiency-tests", "nonconformances", "complaints", "eoc"],
+                ["qc", .. MethodEvaluation, "reg-reagent-lot-acceptance", "pt-plans", "proficiency-tests",
+                    "nonconformances", "complaints", "eoc", "reg-lis-validations", "reg-interface-verifications",
+                    "reg-continuity-plans"],
                 renamed: ["qc", "proficiency-tests", "nonconformances", "eoc"]),
             Module(Iso, "c8",
-                ["documents", "records", "changes", "indicators", "feedback", "surveys", "audits",
-                    "audit-programs", "management-reviews", "standards"],
+                ["documents", "records", "registers", "reg-external-documents", "changes", "indicators",
+                    "reg-opportunities", "feedback", "surveys", "audits", "audit-programs", "management-reviews",
+                    "standards"],
                 renamed: ["documents", "records", "changes", "indicators", "surveys", "audits", "standards"]),
             Administration(except: []),
         ],

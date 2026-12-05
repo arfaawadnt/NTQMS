@@ -712,6 +712,34 @@ export const HELP_TOPICS: HelpTopic[] = [
     ],
   },
 
+  // ── Registers ─────────────────────────────────────────────────────────────
+  {
+    route: '/registers', titleKey: 'nav.registers', groupKey: 'nav.groupRegisters', icon: 'register',
+    summary: L(
+      'Registers are the small quality records a laboratory keeps alongside its main processes — external documents, hazardous materials, reagent lot acceptance, referral laboratories and others. Each register has its own fields and its own short series of stages.',
+      'السجلات النوعية هي السجلات الصغيرة التي يحتفظ بها المختبر إلى جانب عملياته الرئيسية — الوثائق الخارجية، المواد الخطرة، قبول تشغيلات الكواشف، مختبرات الإحالة وغيرها. لكل سجل حقوله ومراحله القصيرة الخاصة.',
+      'Les registres sont les petits enregistrements qualité qu’un laboratoire tient à côté de ses processus principaux — documents externes, matières dangereuses, acceptation des lots de réactifs, laboratoires sous-traitants et autres. Chaque registre a ses propres champs et sa courte série d’étapes.'),
+    steps: [
+      S(L('Captured', 'مُسجَّل', 'Saisi'), L('Create the record with the register’s fields, an owner and a due date.', 'أنشئ السجل بحقول السجل النوعي، مع مسؤول وتاريخ استحقاق.', 'Créez l’enregistrement avec les champs du registre, un responsable et une échéance.')),
+      S(L('In progress', 'قيد العمل', 'En cours'), L('Move it to the next stage, or send it back with a comment.', 'انقله إلى المرحلة التالية، أو أعده مع تعليق.', 'Passez-le à l’étape suivante, ou renvoyez-le avec un commentaire.')),
+      S(L('Closed', 'مغلق', 'Clôturé'), L('An approver closes it; a closed record can no longer be changed.', 'يغلقه المعتمِد؛ ولا يمكن تغيير السجل بعد إغلاقه.', 'Un approbateur le clôture ; un enregistrement clôturé ne peut plus être modifié.')),
+    ],
+    usage: [
+      L('Open a register from the menu or from All Registers, then press New Record.',
+        'افتح سجلاً نوعياً من القائمة أو من «كل السجلات النوعية»، ثم اضغط «سجل جديد».',
+        'Ouvrez un registre depuis le menu ou depuis Tous les registres, puis appuyez sur Nouvel enregistrement.'),
+      L('Fill in the fields; those not marked optional are required.',
+        'املأ الحقول؛ الحقول غير الموسومة بأنها اختيارية مطلوبة.',
+        'Renseignez les champs ; ceux qui ne sont pas marqués facultatifs sont obligatoires.'),
+      L('Open the record to edit it, move it on, send it back or void it with a reason.',
+        'افتح السجل لتعديله أو نقله أو إعادته أو إلغائه مع ذكر السبب.',
+        'Ouvrez l’enregistrement pour le modifier, le faire avancer, le renvoyer ou l’annuler avec un motif.'),
+      L('Closing needs the approve privilege. To correct a closed record, create a new one.',
+        'الإغلاق يتطلب صلاحية الاعتماد. لتصحيح سجل مغلق، أنشئ سجلاً جديداً.',
+        'La clôture requiert le privilège d’approbation. Pour corriger un enregistrement clôturé, créez-en un nouveau.'),
+    ],
+  },
+
   // ── Risk & governance ─────────────────────────────────────────────────────
   {
     route: '/risks', titleKey: 'nav.risks', groupKey: 'nav.groupRisk', icon: 'risks',

@@ -3406,3 +3406,35 @@ export interface ResolveFindingRequest { note: string; }
 export interface ScheduleDrillRequest { type: DrillType; location: string; scheduledDate: string; }
 export interface ExecuteDrillRequest { executedAtUtc: string; participantCount: number; }
 export interface EvaluateDrillRequest { score: number; improvementNotes: string; }
+
+// ── Register engine ──────────────────────────────────────────────────────────
+/** Display text in the three shipped languages. */
+export interface RegisterText { en: string; ar: string; fr: string; }
+export type RegisterFieldType = 'Text' | 'LongText' | 'Number' | 'Date' | 'Choice' | 'YesNo';
+export interface RegisterChoice { value: string; label: RegisterText; }
+export interface RegisterField { key: string; label: RegisterText; type: RegisterFieldType; required: boolean; choices: RegisterChoice[]; }
+export interface RegisterStage { key: string; label: RegisterText; }
+/** One version of a register: what a record of it holds and the stages it passes through. */
+export interface RegisterDefinition {
+  id: string; code: string; version: number; name: RegisterText; refPrefix: string; frameworks: string[];
+  fields: RegisterField[]; stages: RegisterStage[];
+}
+export interface RegisterSummary {
+  code: string; name: RegisterText; refPrefix: string; frameworks: string[]; openRecords: number; totalRecords: number;
+}
+export type RegisterRecordStatus = 'Open' | 'Closed' | 'Voided';
+export const REGISTER_RECORD_STATUSES: readonly RegisterRecordStatus[] = ['Open', 'Closed', 'Voided'];
+export interface SaveRegisterRecordRequest {
+  title: string; values: Record<string, string | null>; ownerUserId: string | null; dueDate: string | null;
+}
+export interface RegisterRecordListItem {
+  id: string; recordRef: string; title: string; stageKey: string; stageLabel: RegisterText | null;
+  status: RegisterRecordStatus; ownerUserId: string | null; dueDate: string | null; createdAtUtc: string;
+}
+export interface RegisterStageChange { fromStage: string; toStage: string; byUserId: string; atUtc: string; comment: string | null; }
+/** A record with the definition version it was captured under. */
+export interface RegisterRecordDetail {
+  id: string; recordRef: string; title: string; values: Record<string, string>; stageKey: string;
+  status: RegisterRecordStatus; ownerUserId: string | null; dueDate: string | null; voidReason: string | null;
+  createdAtUtc: string; createdBy: string | null; definition: RegisterDefinition; history: RegisterStageChange[];
+}

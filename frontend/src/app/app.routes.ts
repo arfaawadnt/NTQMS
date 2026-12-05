@@ -544,6 +544,20 @@ export const routes: Routes = [
             loadComponent: () => import('./features/tasks/tasks.component').then((m) => m.TasksComponent),
           },
           {
+            path: 'registers',
+            loadComponent: () => import('./features/registers/registers-overview.component').then((m) => m.RegistersOverviewComponent),
+          },
+          {
+            path: 'registers/:code',
+            loadComponent: () => import('./features/registers/register-list.component').then((m) => m.RegisterListComponent),
+            children: [
+              {
+                path: ':id',
+                loadComponent: () => import('./features/registers/register-detail.component').then((m) => m.RegisterDetailComponent),
+              },
+            ],
+          },
+          {
             path: 'records',
             loadComponent: () => import('./features/records/records.component').then((m) => m.RecordsComponent),
           },

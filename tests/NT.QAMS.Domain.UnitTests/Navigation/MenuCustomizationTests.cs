@@ -43,7 +43,8 @@ public class MenuCustomizationTests
         menu.Groups.Select(g => g.Key).Should().Equal(who.Groups.Select(g => g.Key));
         menu.Groups.Single(g => g.Key == "qse8").Items.Single().LabelKey.Should().Be("menu.who.page.nonconformances");
         menu.Hidden.Select(i => i.Page.Key).Should().BeEquivalentTo(
-            ["incidents", "patient-safety", "infection-control", "mortality-review", "credentialing"]);
+            ["incidents", "patient-safety", "infection-control", "mortality-review", "credentialing",
+                "reg-continuity-plans", "reg-opportunities"]);
     }
 
     [Fact]

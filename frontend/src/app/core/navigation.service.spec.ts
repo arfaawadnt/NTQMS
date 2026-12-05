@@ -89,7 +89,8 @@ describe('NavigationService', () => {
       .flush({ title: 'No menu view is available yet.', code: 'MNV-404' }, { status: 404, statusText: 'Not Found' });
 
     const groups = service.groups();
-    expect(groups.map((g) => g.key)).toEqual(PAGE_GROUPS.map((g) => g.key));
+    // Every page of the Registers module needs registers.view, which this user lacks, so the module is dropped.
+    expect(groups.map((g) => g.key)).toEqual(PAGE_GROUPS.map((g) => g.key).filter((key) => key !== 'registers'));
     const admin = groups.find((g) => g.key === 'admin');
     expect(admin?.items.map((i) => i.path)).toEqual(['/settings/security', '/reference-data', '/users']);
   });

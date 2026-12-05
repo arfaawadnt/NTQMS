@@ -40,6 +40,7 @@ public static class PageCatalog
     public const string GroupOverview = "overview";
     public const string GroupImprovement = "improvement";
     public const string GroupDocuments = "docs";
+    public const string GroupRegisters = "registers";
     public const string GroupClinical = "clinical";
     public const string GroupRisk = "risk";
     public const string GroupResources = "resources";
@@ -53,6 +54,7 @@ public static class PageCatalog
         new(GroupOverview, "nav.groupOverview"),
         new(GroupImprovement, "nav.groupImprovement"),
         new(GroupDocuments, "nav.groupDocs"),
+        new(GroupRegisters, "nav.groupRegisters"),
         new(GroupClinical, "nav.groupClinical"),
         new(GroupRisk, "nav.groupRisk"),
         new(GroupResources, "nav.groupResources"),
@@ -89,6 +91,24 @@ public static class PageCatalog
         new("quality-policy", "nav.qualityPolicy", GroupDocuments, null),
         new("documents", "nav.documents", GroupDocuments, null),
         new("records", "nav.records", GroupDocuments, null),
+
+        // ── Registers ────────────────────────────────────────────────────────
+        // One page per register the platform ships (key "reg-" + register code),
+        // after the overview that lists them all. RegisterPageParityTests keeps
+        // this block in step with SystemRegisterCatalog.
+        new("registers", "nav.registers", GroupRegisters, View(PermissionCatalog.Registers)),
+        new("reg-external-documents", "nav.reg.externalDocuments", GroupRegisters, View(PermissionCatalog.Registers)),
+        new("reg-hazardous-materials", "nav.reg.hazardousMaterials", GroupRegisters, View(PermissionCatalog.Registers)),
+        new("reg-waste-management", "nav.reg.wasteManagement", GroupRegisters, View(PermissionCatalog.Registers)),
+        new("reg-biosafety-risk-assessments", "nav.reg.biosafetyRiskAssessments", GroupRegisters, View(PermissionCatalog.Registers)),
+        new("reg-continuity-plans", "nav.reg.continuityPlans", GroupRegisters, View(PermissionCatalog.Registers)),
+        new("reg-purchase-quality-reviews", "nav.reg.purchaseQualityReviews", GroupRegisters, View(PermissionCatalog.Registers)),
+        new("reg-reagent-lot-acceptance", "nav.reg.reagentLotAcceptance", GroupRegisters, View(PermissionCatalog.Registers)),
+        new("reg-referral-laboratories", "nav.reg.referralLaboratories", GroupRegisters, View(PermissionCatalog.Registers)),
+        new("reg-service-agreements", "nav.reg.serviceAgreements", GroupRegisters, View(PermissionCatalog.Registers)),
+        new("reg-opportunities", "nav.reg.opportunities", GroupRegisters, View(PermissionCatalog.Registers)),
+        new("reg-lis-validations", "nav.reg.lisValidations", GroupRegisters, View(PermissionCatalog.Registers)),
+        new("reg-interface-verifications", "nav.reg.interfaceVerifications", GroupRegisters, View(PermissionCatalog.Registers)),
 
         // ── Clinical governance ──────────────────────────────────────────────
         new("patient-safety", "nav.patientSafety", GroupClinical, null),

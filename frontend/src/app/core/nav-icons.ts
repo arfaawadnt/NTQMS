@@ -32,6 +32,7 @@ export const NAV_ICONS: Record<string, string> = {
   reviews: 'M3 3h18v12H3z M8 21l4-4 4 4',
   documents: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M16 13H8 M16 17H8',
   records: 'M21 8v13H3V8 M1 3h22v5H1z M10 12h4',
+  register: 'M4 4h16v16H4z M4 9h16 M9 9v11 M12 13h5 M12 17h5',
   risks: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
   coi: 'M12 3v18 M8 21h8 M5 7l7-4 7 4 M3 13a3 3 0 0 0 6 0L6 7l-3 6z M15 13a3 3 0 0 0 6 0l-3-6-3 6',
   context: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z M2 12h20 M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z',

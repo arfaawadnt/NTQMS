@@ -208,7 +208,7 @@ public class NavigationHandlerTests
         views.Single(v => v.Code == StandardMenuView.Code).AssignedClients.Should().Be(1);
         views.Single(v => v.Code == SystemMenuViewCatalog.Iso).AssignedClients.Should().Be(1);
         views.Single(v => v.Code == SystemMenuViewCatalog.Who).AssignedClients.Should().Be(0);
-        views.Single(v => v.Code == SystemMenuViewCatalog.Gahar).Groups.SelectMany(g => g.Items)
+        views.Single(v => v.Code == StandardMenuView.Code).Groups.SelectMany(g => g.Items)
             .Should().HaveCount(PageCatalog.Pages.Count);
     }
 
