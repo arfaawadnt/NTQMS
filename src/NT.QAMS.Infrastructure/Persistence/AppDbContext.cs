@@ -18,6 +18,7 @@ using NT.QAMS.Domain.InfectionControl;
 using NT.QAMS.Domain.Integration;
 using NT.QAMS.Domain.MortalityReview;
 using NT.QAMS.Domain.Navigation;
+using NT.QAMS.Domain.Registers;
 using MortalityReviewAggregate = NT.QAMS.Domain.MortalityReview.MortalityReview;
 using NT.QAMS.Domain.Improvement;
 using NT.QAMS.Domain.Notifications;
@@ -61,6 +62,8 @@ public sealed class AppDbContext(
     public DbSet<Tenant> Tenants => Set<Tenant>();
     public DbSet<MenuView> MenuViews => Set<MenuView>();
     public DbSet<TenantNavigation> TenantNavigations => Set<TenantNavigation>();
+    public DbSet<RegisterDefinition> RegisterDefinitions => Set<RegisterDefinition>();
+    public DbSet<RegisterRecord> RegisterRecords => Set<RegisterRecord>();
     public DbSet<UserAccount> Users => Set<UserAccount>();
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<PasswordHistoryEntry> PasswordHistory => Set<PasswordHistoryEntry>();

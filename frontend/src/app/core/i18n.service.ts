@@ -2877,6 +2877,7 @@ export class I18nService {
     'perm.mod.mortalityReview': { en: 'Mortality & Morbidity', ar: 'الوفيات والمراضة', fr: 'Mortalité et morbidité' },
     'perm.mod.surveys': { en: 'Satisfaction Surveys', ar: 'استبيانات الرضا', fr: 'Enquêtes de satisfaction' },
     'perm.mod.committees': { en: 'Committees', ar: 'اللجان', fr: 'Comités' },
+    'perm.mod.registers': { en: 'Registers', ar: 'السجلات النوعية', fr: 'Registres' },
     'perm.mod.integration': { en: 'Integration', ar: 'التكامل', fr: 'Intégration' },
     'perm.mod.environmentOfCare': { en: 'Environment of Care', ar: 'بيئة الرعاية', fr: 'Environnement de soins' },
     'perm.mod.complaints': { en: 'Complaints', ar: 'الشكاوى', fr: 'Réclamations' },

@@ -166,6 +166,7 @@ public static class SystemRoleCatalog
                 (PermissionCatalog.Indicators, [PermissionAction.View, PermissionAction.Export]),
                 (PermissionCatalog.Standards, [PermissionAction.View, PermissionAction.Export]),
                 (PermissionCatalog.Committees, [PermissionAction.View, PermissionAction.Export]),
+                (PermissionCatalog.Registers, [PermissionAction.View, PermissionAction.Create, PermissionAction.Edit, PermissionAction.Export]),
                 (PermissionCatalog.Surveys, [PermissionAction.View, PermissionAction.Create, PermissionAction.Export])));
 
         yield return (
@@ -213,6 +214,7 @@ public static class SystemRoleCatalog
                 (PermissionCatalog.Indicators, [PermissionAction.View, PermissionAction.Export]),
                 (PermissionCatalog.Standards, [PermissionAction.View]),
                 (PermissionCatalog.Committees, [PermissionAction.View]),
+                (PermissionCatalog.Registers, [PermissionAction.View, PermissionAction.Create, PermissionAction.Edit]),
                 (PermissionCatalog.Surveys, [PermissionAction.View, PermissionAction.Create])));
 
         yield return (

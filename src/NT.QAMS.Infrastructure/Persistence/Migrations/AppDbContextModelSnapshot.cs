@@ -7060,6 +7060,166 @@ namespace NT.QAMS.Infrastructure.Persistence.Migrations
                     b.ToTable("archive_entry", "qams");
                 });
 
+            modelBuilder.Entity("NT.QAMS.Domain.Registers.RegisterDefinition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<DateTimeOffset?>("ModifiedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at_utc");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("modified_by");
+
+                    b.Property<string>("Spec")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("definition");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_register_definition");
+
+                    b.HasIndex("Code", "Version")
+                        .IsUnique()
+                        .HasDatabaseName("ux_register_definition_code_version");
+
+                    b.ToTable("register_definition", "saas");
+                });
+
+            modelBuilder.Entity("NT.QAMS.Domain.Registers.RegisterRecord", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<Guid>("DefinitionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("definition_id");
+
+                    b.Property<DateOnly?>("DueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("due_date");
+
+                    b.Property<DateTimeOffset?>("ModifiedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at_utc");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("modified_by");
+
+                    b.Property<Guid?>("OwnerUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_user_id");
+
+                    b.Property<string>("RecordRef")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("record_ref");
+
+                    b.Property<string>("RegisterCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("register_code");
+
+                    b.Property<string>("StageKey")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("stage_key");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("title");
+
+                    b.Property<string>("Values")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("field_values");
+
+                    b.Property<string>("VoidReason")
+                        .HasColumnType("text")
+                        .HasColumnName("void_reason");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("TenantId", "Id")
+                        .HasName("pk_register_record");
+
+                    b.HasIndex("DefinitionId")
+                        .HasDatabaseName("ix_register_record_definition_id");
+
+                    b.HasIndex("TenantId", "RecordRef")
+                        .IsUnique()
+                        .HasDatabaseName("ux_register_record_tenant_id_record_ref");
+
+                    b.HasIndex("TenantId", "RegisterCode", "Status")
+                        .HasDatabaseName("ix_register_record_tenant_id_register_code_status");
+
+                    b.ToTable("register_record", "qams");
+                });
+
             modelBuilder.Entity("NT.QAMS.Domain.Reporting.KpiSnapshot", b =>
                 {
                     b.Property<Guid>("TenantId")
@@ -10772,6 +10932,69 @@ namespace NT.QAMS.Infrastructure.Persistence.Migrations
                         });
 
                     b.Navigation("Measurements");
+                });
+
+            modelBuilder.Entity("NT.QAMS.Domain.Registers.RegisterRecord", b =>
+                {
+                    b.HasOne("NT.QAMS.Domain.Registers.RegisterDefinition", null)
+                        .WithMany()
+                        .HasForeignKey("DefinitionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_register_record_register_definition_definition_id");
+
+                    b.OwnsMany("NT.QAMS.Domain.Registers.RegisterStageChange", "History", b1 =>
+                        {
+                            b1.Property<Guid>("TenantId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("tenant_id");
+
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<DateTimeOffset>("AtUtc")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("at_utc");
+
+                            b1.Property<Guid>("ByUserId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("by_user_id");
+
+                            b1.Property<string>("Comment")
+                                .HasColumnType("text")
+                                .HasColumnName("comment");
+
+                            b1.Property<string>("FromStage")
+                                .IsRequired()
+                                .HasMaxLength(50)
+                                .HasColumnType("character varying(50)")
+                                .HasColumnName("from_stage");
+
+                            b1.Property<string>("ToStage")
+                                .IsRequired()
+                                .HasMaxLength(50)
+                                .HasColumnType("character varying(50)")
+                                .HasColumnName("to_stage");
+
+                            b1.Property<Guid>("register_record_id")
+                                .HasColumnType("uuid")
+                                .HasColumnName("register_record_id");
+
+                            b1.HasKey("TenantId", "Id")
+                                .HasName("pk_register_stage_change");
+
+                            b1.HasIndex("TenantId", "register_record_id")
+                                .HasDatabaseName("ix_register_stage_change_tenant_id_register_record_id");
+
+                            b1.ToTable("register_stage_change", "qams");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TenantId", "register_record_id")
+                                .HasConstraintName("fk_register_stage_change_record");
+                        });
+
+                    b.Navigation("History");
                 });
 
             modelBuilder.Entity("NT.QAMS.Domain.Reporting.QualityHealthProfile", b =>

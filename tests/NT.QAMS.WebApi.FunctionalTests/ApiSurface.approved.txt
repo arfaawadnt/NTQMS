@@ -171,6 +171,10 @@ GET /api/reference-interval-studies/{id}
 GET /api/reference-interval-studies/{id}/signatures
 GET /api/reference-standards
 GET /api/reference-standards/{id}
+GET /api/register-records/{id}
+GET /api/registers
+GET /api/registers/{code}
+GET /api/registers/{code}/records
 GET /api/reports/kpi-history
 GET /api/reports/kpis
 GET /api/reports/nc-pareto
@@ -363,6 +367,10 @@ GET /api/v{version}/reference-interval-studies/{id}
 GET /api/v{version}/reference-interval-studies/{id}/signatures
 GET /api/v{version}/reference-standards
 GET /api/v{version}/reference-standards/{id}
+GET /api/v{version}/register-records/{id}
+GET /api/v{version}/registers
+GET /api/v{version}/registers/{code}
+GET /api/v{version}/registers/{code}/records
 GET /api/v{version}/reports/kpi-history
 GET /api/v{version}/reports/kpis
 GET /api/v{version}/reports/nc-pareto
@@ -662,6 +670,11 @@ POST /api/reference-standards
 POST /api/reference-standards/{id}/quarantine
 POST /api/reference-standards/{id}/reactivate
 POST /api/reference-standards/{id}/retire
+POST /api/register-records/{id}/advance
+POST /api/register-records/{id}/close
+POST /api/register-records/{id}/send-back
+POST /api/register-records/{id}/void
+POST /api/registers/{code}/records
 POST /api/risks
 POST /api/risks/{id}/actions
 POST /api/risks/{id}/actions/{actionId}/complete
@@ -980,6 +993,11 @@ POST /api/v{version}/reference-standards
 POST /api/v{version}/reference-standards/{id}/quarantine
 POST /api/v{version}/reference-standards/{id}/reactivate
 POST /api/v{version}/reference-standards/{id}/retire
+POST /api/v{version}/register-records/{id}/advance
+POST /api/v{version}/register-records/{id}/close
+POST /api/v{version}/register-records/{id}/send-back
+POST /api/v{version}/register-records/{id}/void
+POST /api/v{version}/registers/{code}/records
 POST /api/v{version}/risks
 POST /api/v{version}/risks/{id}/actions
 POST /api/v{version}/risks/{id}/actions/{actionId}/complete
@@ -1055,6 +1073,7 @@ PUT /api/org-context/interested-parties/{id}
 PUT /api/org-context/issues/{id}
 PUT /api/qc/profiles/{id}/targets
 PUT /api/quality-policy/{id}
+PUT /api/register-records/{id}
 PUT /api/reports/quality-health-profile
 PUT /api/roles/{id}
 PUT /api/roles/{id}/permissions
@@ -1073,6 +1092,7 @@ PUT /api/v{version}/org-context/interested-parties/{id}
 PUT /api/v{version}/org-context/issues/{id}
 PUT /api/v{version}/qc/profiles/{id}/targets
 PUT /api/v{version}/quality-policy/{id}
+PUT /api/v{version}/register-records/{id}
 PUT /api/v{version}/reports/quality-health-profile
 PUT /api/v{version}/roles/{id}
 PUT /api/v{version}/roles/{id}/permissions

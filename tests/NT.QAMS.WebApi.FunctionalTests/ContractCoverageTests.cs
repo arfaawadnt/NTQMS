@@ -37,6 +37,7 @@ public sealed class ContractCoverageTests(QamsWebAppFactory factory)
         "/api/archives",
         "/api/tasks/mine",
         "/api/notifications/mine",
+        "/api/registers/reagent-lot-acceptance/records",
     ];
 
     private static readonly string MissingId = Guid.NewGuid().ToString();

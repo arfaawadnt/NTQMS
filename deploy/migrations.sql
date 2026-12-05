@@ -12435,5 +12435,160 @@ BEGIN
     VALUES ('20261205153016_AddClientMenuCustomization', '9.0.21');
     END IF;
 END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205213532_AddRegisterEngine') THEN
+    CREATE TABLE saas.register_definition (
+        id uuid NOT NULL,
+        code character varying(50) NOT NULL,
+        version integer NOT NULL,
+        definition jsonb NOT NULL,
+        created_at_utc timestamp with time zone NOT NULL,
+        created_by text,
+        created_by_user_id uuid,
+        modified_at_utc timestamp with time zone,
+        modified_by text,
+        CONSTRAINT pk_register_definition PRIMARY KEY (id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205213532_AddRegisterEngine') THEN
+    CREATE TABLE qams.register_record (
+        id uuid NOT NULL,
+        tenant_id uuid NOT NULL,
+        definition_id uuid NOT NULL,
+        register_code character varying(50) NOT NULL,
+        record_ref character varying(30) NOT NULL,
+        title character varying(300) NOT NULL,
+        field_values jsonb NOT NULL,
+        stage_key character varying(50) NOT NULL,
+        status character varying(20) NOT NULL,
+        owner_user_id uuid,
+        due_date date,
+        void_reason text,
+        created_at_utc timestamp with time zone NOT NULL,
+        created_by text,
+        created_by_user_id uuid,
+        modified_at_utc timestamp with time zone,
+        modified_by text,
+        CONSTRAINT pk_register_record PRIMARY KEY (tenant_id, id),
+        CONSTRAINT fk_register_record_register_definition_definition_id FOREIGN KEY (definition_id) REFERENCES saas.register_definition (id) ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205213532_AddRegisterEngine') THEN
+    CREATE TABLE qams.register_stage_change (
+        id uuid NOT NULL,
+        tenant_id uuid NOT NULL,
+        from_stage character varying(50) NOT NULL,
+        to_stage character varying(50) NOT NULL,
+        by_user_id uuid NOT NULL,
+        at_utc timestamp with time zone NOT NULL,
+        comment text,
+        register_record_id uuid NOT NULL,
+        CONSTRAINT pk_register_stage_change PRIMARY KEY (tenant_id, id),
+        CONSTRAINT fk_register_stage_change_record FOREIGN KEY (tenant_id, register_record_id) REFERENCES qams.register_record (tenant_id, id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205213532_AddRegisterEngine') THEN
+    CREATE UNIQUE INDEX ux_register_definition_code_version ON saas.register_definition (code, version);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205213532_AddRegisterEngine') THEN
+    CREATE INDEX ix_register_record_definition_id ON qams.register_record (definition_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205213532_AddRegisterEngine') THEN
+    CREATE INDEX ix_register_record_tenant_id_register_code_status ON qams.register_record (tenant_id, register_code, status);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205213532_AddRegisterEngine') THEN
+    CREATE UNIQUE INDEX ux_register_record_tenant_id_record_ref ON qams.register_record (tenant_id, record_ref);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205213532_AddRegisterEngine') THEN
+    CREATE INDEX ix_register_stage_change_tenant_id_register_record_id ON qams.register_stage_change (tenant_id, register_record_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205213532_AddRegisterEngine') THEN
+    ALTER TABLE qams.register_record ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE qams.register_record FORCE ROW LEVEL SECURITY;
+    DROP POLICY IF EXISTS tenant_isolation ON qams.register_record;
+    CREATE POLICY tenant_isolation ON qams.register_record
+      FOR ALL
+      USING (tenant_id = NULLIF(current_setting('app.current_tenant', true), '')::uuid
+             OR current_setting('app.bypass_rls', true) = 'on')
+      WITH CHECK (tenant_id = NULLIF(current_setting('app.current_tenant', true), '')::uuid
+             OR current_setting('app.bypass_rls', true) = 'on');
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205213532_AddRegisterEngine') THEN
+    ALTER TABLE qams.register_stage_change ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE qams.register_stage_change FORCE ROW LEVEL SECURITY;
+    DROP POLICY IF EXISTS tenant_isolation ON qams.register_stage_change;
+    CREATE POLICY tenant_isolation ON qams.register_stage_change
+      FOR ALL
+      USING (tenant_id = NULLIF(current_setting('app.current_tenant', true), '')::uuid
+             OR current_setting('app.bypass_rls', true) = 'on')
+      WITH CHECK (tenant_id = NULLIF(current_setting('app.current_tenant', true), '')::uuid
+             OR current_setting('app.bypass_rls', true) = 'on');
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205213532_AddRegisterEngine') THEN
+    ALTER TABLE qams.register_record ADD CONSTRAINT ck_register_record_status_domain
+      CHECK (status IN ('Open','Closed','Voided')) NOT VALID;
+    ALTER TABLE qams.register_record VALIDATE CONSTRAINT ck_register_record_status_domain;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205213532_AddRegisterEngine') THEN
+    DROP TRIGGER IF EXISTS frozen_immutability ON qams.register_record;
+    CREATE TRIGGER frozen_immutability
+        BEFORE UPDATE OR DELETE ON qams.register_record
+        FOR EACH ROW EXECUTE FUNCTION qams.reject_frozen_mutation('status', 'Closed');
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205213532_AddRegisterEngine') THEN
+    INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+    VALUES ('20261205213532_AddRegisterEngine', '9.0.21');
+    END IF;
+END $EF$;
 COMMIT;
 

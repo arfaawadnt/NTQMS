@@ -102,6 +102,7 @@ public static class PermissionCatalog
     public const string ChangeControl = "changes";
     public const string ManagementReviews = "reviews";
     public const string Committees = "committees";
+    public const string Registers = "registers";
     public const string Documents = "documents";
     public const string QualityPolicy = "quality-policy";
     public const string Records = "records";
@@ -171,6 +172,9 @@ public static class PermissionCatalog
         new(ManagementReviews, GroupQuality, "perm.mod.reviews", SignedRecordLifecycle),
         // Committees carry Sign: minutes approval is a Part 11 signed gate (M-16).
         new(Committees, GroupQuality, "perm.mod.committees", SignedRecordLifecycle),
+        // One module governs every register of the register engine: they are small
+        // quality records of the same kind. Approve is the act that closes a record.
+        new(Registers, GroupQuality, "perm.mod.registers", FullRecordLifecycle),
 
         // ── Documents & records ──────────────────────────────────────────────
         new(Documents, GroupDocuments, "perm.mod.documents", SignedRecordLifecycle),

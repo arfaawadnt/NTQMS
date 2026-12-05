@@ -5,6 +5,7 @@ using NT.QAMS.Application.Abstractions;
 using NT.QAMS.Application.Authorization;
 using NT.QAMS.Application.Navigation;
 using NT.QAMS.Application.Organization;
+using NT.QAMS.Application.Registers;
 using NT.QAMS.Domain.IdentityAccess;
 using NT.QAMS.Infrastructure.Persistence;
 
@@ -58,6 +59,7 @@ public static class StartupSeeding
         await BackfillStarterListOfValuesAsync(services, cancellationToken);
         await BackfillRolesAndAssignmentsAsync(services, cancellationToken);
         await SeedSystemMenuViewsAsync(services, cancellationToken);
+        await SeedSystemRegistersAsync(services, cancellationToken);
     }
 
     /// <summary>
@@ -72,6 +74,23 @@ public static class StartupSeeding
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
         if (await SystemMenuViews.SeedAsync(db, cancellationToken))
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// Stores version 1 of each register the platform ships, and the next version
+    /// of any register a release has changed. Control-plane data (saas schema, no
+    /// tenant), so no RLS elevation is involved.
+    /// </summary>
+    private static async Task SeedSystemRegistersAsync(
+        IServiceProvider services, CancellationToken cancellationToken)
+    {
+        using var scope = services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        if (await SystemRegisters.SeedAsync(db, cancellationToken))
         {
             await db.SaveChangesAsync(cancellationToken);
         }
