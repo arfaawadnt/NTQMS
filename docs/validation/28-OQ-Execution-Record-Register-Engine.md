@@ -2,7 +2,7 @@
 
 | Field | Value |
 | ----- | ----- |
-| Document ID | OQR-NTQMS-028 (rev 0 — 2026-12-06) |
+| Document ID | OQR-NTQMS-028 (rev 1 — 2026-12-06; rev 1 adds §7 for URS-171…175) |
 | Protocol | REVAL-NTQMS-005 (doc 27), Parts B and C |
 | Build | branch `feature/menu-views`, commits `c05968a` and `8fcf2a8` (= `origin/dev`). The suite run in §1 was executed on the working tree that became `8fcf2a8`, immediately before it was committed; nothing changed in between. The live API run in §3 was executed on the tree that became `c05968a`. |
 | Environment | Engineering workstation (Windows Server 2022). **Throwaway** PostgreSQL 17.2 at `127.0.0.1:55432` (data directory `E:\pg-verify`), non-superuser owner, full migration chain applied from empty to fresh databases for each run. API run from source on `127.0.0.1:5099`; SPA dev server on `localhost:4311` proxied to that API; Chromium-based browser pane at 1024 × 768. The production database and instance and the test instance (`:5080`) on the same host were **not touched**. Every throwaway database was dropped and the servers stopped after the runs. |
@@ -111,6 +111,64 @@ placement above is evidenced by `RegisterPageParityTests` and the view definitio
 OQ-REG-07 (analyst, auditor and second-client cases) and OQ-REG-08 were not executed live or in a
 browser. OQ-REG-07 is covered by `RegisterEndpointTests`; OQ-REG-08 by `RegisterPageParityTests`.
 
+## 7. Rev 1 — evidence, CAPA link, confidential registers, upgrade grant, seven registers (2026-12-06)
+
+Build: the working tree that became commit `b8730f8`, run immediately before the commit. Same
+throwaway PostgreSQL 17.2; fresh databases per run; all dropped and the servers stopped afterwards.
+
+| Suite | Result (observed) |
+| ----- | ----------------- |
+| Domain unit | 579 passed, 0 failed (+4) |
+| Application unit | 197 passed, 0 failed (+6, incl. `RegisterGrantMigrationTests`) |
+| Architecture | 222 passed, 0 failed (+4) |
+| Integration (real PostgreSQL) | 36 passed, 9 skipped, 0 failed (+1). On the database that already held a provisioned client the same suite reported 38 passed, 7 skipped — two data-conditional tests ran there. |
+| WebApi functional | 117 passed, **1 failed** — the same environmental `StartupSeedingResilienceTests` (D-1). +2 `RegisterEndpointTests`. `ApiSurfaceSnapshotTests` passes; the approved snapshot gained 8 lines (4 routes × versioned alias), reviewed. |
+| Frontend unit (Karma) | 176 of 176 SUCCESS (+2) |
+| Frontend production build | Clean (the same pre-existing NG8113 warning) |
+
+Three earlier expectations were updated because the catalogue grew: the WHO view's left-out pages
+are now read from the catalogue instead of being repeated in the test; the register list for a
+user without confidential access is expected to hold the non-confidential registers; and the
+administrator is expected to see 19 registers.
+
+**IQ-38 — catalogue (throwaway PG).** RLS enabled and forced on `register_evidence`,
+`register_record`, `register_stage_change`. Constraints `fk_register_evidence_record`,
+`fk_register_record_linked_nonconformance`, `pk_register_evidence`. Indexes
+`ix_register_record_tenant_id_linked_nc_id`, `ux_register_evidence_tenant_record_file`. RLS-parity
+0 rows; identifiers > 62 chars 0; `frozen_immutability` on `register_record` still enabled. After
+start-up: 19 definitions, 3 confidential. `deploy/migrations.sql` regenerated.
+
+**IQ-38 / OQ-REG-12 — simulated upgrade of an existing client.** A client was provisioned on the
+fully migrated database, so its five built-in roles carried the seeded register grants: 23 keys.
+The database was then taken **down** to `AddRegisterEngine`: the grants were gone ("none") and the
+evidence table removed — the state of a client created before this release. Migrating **up** again
+restored the grants, and the result was compared with the seeded set as text: **identical**.
+Per role: Tenant Administrator 7, Quality Manager 7, Department Head 4, Analyst 3, External
+Auditor 2. A second `update` changed nothing. Not done: an upgrade of a copy of a real client
+database, and the revoke-then-restart check (OQ-REG-12).
+
+| OQ | Observed — live API on the upgraded database |
+| -- | --------------------------------------------- |
+| OQ-REG-11 | Administrator: 19 registers, confidential BGT PAP STP. Analyst created; analyst: 16 registers, 0 confidential; `GET /api/registers/performance-appraisals` → 403 `AUTHZ-016`. |
+| OQ-REG-09 | QC Exceptions record `QCX-2026-0001` created. PDF uploaded and attached → 200; same file again → 422 `REG-043`. Removing evidence without `X-Change-Reason` → 400. After closing the record, attaching another file → 409 `REG-031`. Stored: 1 evidence row. |
+| OQ-REG-10 | Nonconformance `NC-2026-0001` raised and linked → 204; unknown number → 422 `REG-048`; detail shows evidence `evidence.pdf` and nc `NC-2026-0001`. |
+| Audit trail | `RegisterRecordCreated`, `RegisterEvidenceAttached`, `RegisterRecordLinkedToNc`, `RegisterRecordStageChanged` ×2, `RegisterRecordClosed`. |
+
+API error log: only the four expected refusals above.
+
+| OQ | Observed — browser (Arabic interface; one new client, administrator) |
+| -- | ------------------------------------------------------------------- |
+| OQ-REG-01 / 11 | All Registers lists 19 registers; the three confidential ones carry the "سري" tag; the sidebar offers 20 register links. |
+| OQ-REG-09 | On an Out-of-Tolerance record: a PDF chosen in the file input was uploaded and listed with user and time, with Download and Remove. Remove opened the "reason for change" dialog; it was cancelled and the evidence stayed. Removal with a reason and Download were not completed in the browser. |
+| OQ-REG-10 | Link disabled while the number is empty; `NC-0000-0000` → the message "No nonconformance has the number 'NC-0000-0000'."; `NC-2026-0001` → shown as linked. Unlink was not exercised in the browser. |
+| OQ-REG-04 (three-stage register, closes part of D-3) | "Move to next stage" → Under review, with Edit, Send back, Approve and close, Void offered. Send back opened the reason prompt; with a reason the record returned to Draft and the history shows both moves with user, time and reason. Pressing Enter in the prompt did not submit it — the Confirm button did; that is how the shared prompt behaves. |
+
+Console: no new script errors; the entries present were from the earlier session (doc 27 O-9).
+
+**Not executed for rev 1:** a restricted user in the browser; French; Void; the seven new
+registers' forms beyond the two used above; the framework views with the new registers in them
+(evidenced by `RegisterPageParityTests` only).
+
 ## 6. Deviations
 
 | # | Deviation | Disposition |
@@ -119,4 +177,5 @@ browser. OQ-REG-07 is covered by `RegisterEndpointTests`; OQ-REG-08 by `Register
 | D-2 | The suites were run on the working tree before it was committed, not re-run from a clean checkout of `8fcf2a8`. | Informational — the committed tree is the tree that was tested. |
 | D-3 | Browser coverage is partial: no three-stage register, Send back, Void, search or filter, French, restricted user, or framework view was exercised in the browser. | Open — QA executes OQ-REG-01…08. Not to be reported as verified. |
 | D-4 | `RegisterRecordVoided` not observed in the audit trail. | Open — QA confirms in OQ-REG-05. |
-| D-5 | The `registers.*` grants for existing clients were not exercised. | Open — IQ-37 / O-3. |
+| D-5 | The `registers.*` grants for existing clients were not exercised. | Rev 1: exercised as a simulated upgrade (§7); still open for a real upgraded database — IQ-38 / OQ-REG-12. |
+| D-6 *(rev 1)* | The rev 1 suites were run on the working tree before commit `b8730f8`, not from a clean checkout. | Informational — the committed tree is the tree that was tested. |
