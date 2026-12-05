@@ -48,9 +48,9 @@ import { PageHeaderComponent } from '../../shared/ui/page-header.component';
             <div class="layout">
               @for (g of v.groups; track g.key) {
                 <div class="module">
-                  <h3>{{ i18n.t(g.labelKey) }}</h3>
+                  <h3>{{ i18n.label(g.label, g.labelKey) }}</h3>
                   <ul>
-                    @for (item of g.items; track item.page) { <li>{{ i18n.t(item.labelKey) }}</li> }
+                    @for (item of g.items; track item.page) { <li>{{ i18n.label(item.label, item.labelKey) }}</li> }
                   </ul>
                 </div>
               }

@@ -16,7 +16,7 @@ public sealed class GetTenantsHandler(IAppDbContext db)
     {
         var views = await db.TenantNavigations.AsNoTracking()
             .Join(db.MenuViews.AsNoTracking(), n => n.MenuViewId, v => v.Id,
-                (n, v) => new { n.ClientId, v.Code, v.Name })
+                (n, v) => new { n.ClientId, v.Code, v.Name, Customized = n.Customization != null })
             .ToDictionaryAsync(x => x.ClientId, cancellationToken);
 
         var tenants = await db.Tenants
@@ -34,7 +34,8 @@ public sealed class GetTenantsHandler(IAppDbContext db)
                 t.Status,
                 t.CreatedAtUtc,
                 views.TryGetValue(t.Id, out var view) ? view.Code : StandardMenuView.Code,
-                view?.Name ?? StandardMenuView.Name))
+                view?.Name ?? StandardMenuView.Name,
+                view?.Customized ?? false))
             .ToArray();
     }
 }

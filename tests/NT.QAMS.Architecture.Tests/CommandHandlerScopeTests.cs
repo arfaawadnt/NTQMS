@@ -60,6 +60,8 @@ public class CommandHandlerScopeTests
             // Assigning a menu view checks the client exists before it writes the
             // Navigation aggregate (TenantNavigation); it never writes the tenant.
             ["AssignClientMenuViewHandler"] = ["Tenancy"],
+            ["CustomizeClientMenuHandler"] = ["Tenancy"],
+            ["ResetClientMenuHandler"] = ["Tenancy"],
             // Scope + test-authorization validate the branch/department exist
             // before writing the user/authorization aggregate.
             ["SetUserScopeHandler"] = ["Organization"],

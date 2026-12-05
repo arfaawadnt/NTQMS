@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { TenantsApiService } from '../../core/api/tenants-api.service';
@@ -19,7 +20,7 @@ import { StatusPillComponent } from '../../shared/ui/status-pill.component';
 @Component({
     selector: 'qams-tenants',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [ReactiveFormsModule, DatePipe, PageHeaderComponent, DrawerComponent, StatusPillComponent],
+    imports: [ReactiveFormsModule, DatePipe, RouterLink, PageHeaderComponent, DrawerComponent, StatusPillComponent],
     template: `
     <qams-page-header [title]="i18n.t('tenants.title')" [subtitle]="i18n.t('tenants.subtitle')">
       <button (click)="showForm.set(!showForm())">{{ i18n.t('tenants.new') }}</button>
@@ -104,6 +105,8 @@ import { StatusPillComponent } from '../../shared/ui/status-pill.component';
                       <option [value]="v.code" [selected]="v.code === t.menuViewCode">{{ v.name }}</option>
                     }
                   </select>
+                  <a class="menu-link" [routerLink]="['/platform/tenants', t.id, 'menu']">{{ i18n.t('tenants.customizeMenu') }}</a>
+                  @if (t.menuCustomized) { <span class="tag">{{ i18n.t('tenants.menuCustomized') }}</span> }
                 </td>
                 <td>{{ t.createdAtUtc | date:'medium' }}</td>
               </tr>
@@ -123,6 +126,11 @@ import { StatusPillComponent } from '../../shared/ui/status-pill.component';
     }
     button { width: auto; }
     .view-select { width: auto; min-width: 9rem; }
+    .menu-link { margin-inline-start: .6rem; white-space: nowrap; }
+    .tag {
+      margin-inline-start: .4rem; padding: .1rem .5rem; border-radius: 999px;
+      font-size: .7rem; font-weight: 600; border: 1px solid currentColor; opacity: .75;
+    }
   `]
 })
 export class TenantsComponent implements OnInit {

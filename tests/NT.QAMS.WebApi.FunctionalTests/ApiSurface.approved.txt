@@ -202,6 +202,7 @@ GET /api/tasks/mine
 GET /api/tasks/my-actions
 GET /api/tenant-settings/mfa-policy
 GET /api/tenants
+GET /api/tenants/{id}/navigation
 GET /api/test-authorizations
 GET /api/test-authorizations/{id}
 GET /api/test-catalog
@@ -393,6 +394,7 @@ GET /api/v{version}/tasks/mine
 GET /api/v{version}/tasks/my-actions
 GET /api/v{version}/tenant-settings/mfa-policy
 GET /api/v{version}/tenants
+GET /api/v{version}/tenants/{id}/navigation
 GET /api/v{version}/test-authorizations
 GET /api/v{version}/test-authorizations/{id}
 GET /api/v{version}/test-catalog
@@ -696,6 +698,7 @@ POST /api/surveys/{id}/responses
 POST /api/tasks
 POST /api/tasks/{id}/complete
 POST /api/tenants
+POST /api/tenants/{id}/navigation/reset
 POST /api/test-authorizations
 POST /api/test-authorizations/{id}/reinstate
 POST /api/test-authorizations/{id}/revoke
@@ -1013,6 +1016,7 @@ POST /api/v{version}/surveys/{id}/responses
 POST /api/v{version}/tasks
 POST /api/v{version}/tasks/{id}/complete
 POST /api/v{version}/tenants
+POST /api/v{version}/tenants/{id}/navigation/reset
 POST /api/v{version}/test-authorizations
 POST /api/v{version}/test-authorizations/{id}/reinstate
 POST /api/v{version}/test-authorizations/{id}/revoke
@@ -1057,6 +1061,7 @@ PUT /api/roles/{id}/permissions
 PUT /api/sigma-assessments/{id}
 PUT /api/tenant-settings/mfa-policy
 PUT /api/tenants/{id}/menu-view
+PUT /api/tenants/{id}/navigation
 PUT /api/training/courses/{id}
 PUT /api/users/{id}/assigned-role
 PUT /api/users/{id}/language
@@ -1074,6 +1079,7 @@ PUT /api/v{version}/roles/{id}/permissions
 PUT /api/v{version}/sigma-assessments/{id}
 PUT /api/v{version}/tenant-settings/mfa-policy
 PUT /api/v{version}/tenants/{id}/menu-view
+PUT /api/v{version}/tenants/{id}/navigation
 PUT /api/v{version}/training/courses/{id}
 PUT /api/v{version}/users/{id}/assigned-role
 PUT /api/v{version}/users/{id}/language

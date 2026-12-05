@@ -1268,17 +1268,29 @@ export interface MyPrivileges {
   pinConfigured: boolean;
 }
 
+/** A name written for one client, in up to three languages; English is the fallback. */
+export interface MenuLabel {
+  en: string | null;
+  ar: string | null;
+  fr: string | null;
+}
+
 /** One page offered to the user in their menu; the SPA resolves route and icon from `page`. */
 export interface NavigationMenuItem {
   page: string;
   labelKey: string;
+  /** The client's own name for the page; shown instead of `labelKey` when present. */
+  label?: MenuLabel | null;
 }
 
 /** One module of the user's menu with the pages they are offered in it. */
 export interface NavigationMenuGroup {
   key: string;
-  labelKey: string;
+  /** Null for a module only this client has; such a module always carries a `label`. */
+  labelKey: string | null;
   items: NavigationMenuItem[];
+  /** The client's own name for the module; shown instead of `labelKey` when present. */
+  label?: MenuLabel | null;
 }
 
 /**
@@ -1301,6 +1313,33 @@ export interface MenuView {
   /** Clients on this view; for NT Standard this includes clients never assigned one. */
   assignedClients: number;
   groups: NavigationMenuGroup[];
+}
+
+/** One client's menu as the platform's designer opens it, before any role filtering. */
+export interface ClientNavigation {
+  clientId: string;
+  clientName: string;
+  viewCode: string;
+  viewName: string;
+  viewVersion: number;
+  /** True when the client has its own arrangement rather than its view as shipped. */
+  isCustomized: boolean;
+  baseViewVersion: number | null;
+  /** Sent back on save so a concurrent change is detected. */
+  revision: number;
+  changeReason: string | null;
+  groups: NavigationMenuGroup[];
+  hidden: NavigationMenuItem[];
+  /** Pages that may not be left out of a client's menu. */
+  alwaysOffered: string[];
+}
+
+/** Saves a client's whole menu arrangement, with the reason for the change. */
+export interface SaveClientNavigationRequest {
+  groups: { key: string; label: MenuLabel | null; items: { page: string; label: MenuLabel | null }[] }[];
+  hidden: string[];
+  reason: string;
+  revision: number;
 }
 
 /** Lightweight directory entry for user pickers. */
@@ -1350,6 +1389,8 @@ export interface Tenant {
   /** Code and name of the menu view the client is on (NT Standard when none was assigned). */
   menuViewCode: string;
   menuViewName: string;
+  /** True when the platform has arranged this client's menu differently from its view. */
+  menuCustomized: boolean;
 }
 
 /** Provisions a tenant together with its first tenant administrator (atomic). */

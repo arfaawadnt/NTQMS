@@ -80,7 +80,7 @@ const GROUPS_STATE_KEY = 'qams.sidebar.groups';
             @if (!sidebarCollapsed()) {
               <button class="grouphead" (click)="toggleGroup(group.key)"
                       [attr.aria-expanded]="isOpen(group.key)">
-                <span class="grouplabel">{{ i18n.t(group.label) }}</span>
+                <span class="grouplabel">{{ i18n.label(group.text, group.label) }}</span>
                 <svg class="chev" [class.open]="isOpen(group.key)" [class.rtl]="i18n.isRtl()" viewBox="0 0 24 24" fill="none"
                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M9 18l6-6-6-6" />
@@ -92,12 +92,12 @@ const GROUPS_STATE_KEY = 'qams.sidebar.groups';
             @if (sidebarCollapsed() || isOpen(group.key)) {
               @for (item of group.items; track item.path) {
                 <a class="item" [routerLink]="item.path" routerLinkActive="active"
-                   [attr.title]="sidebarCollapsed() ? i18n.t(item.label) : null">
+                   [attr.title]="sidebarCollapsed() ? i18n.label(item.text, item.label) : null">
                   <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path [attr.d]="icon(item.icon)" />
                   </svg>
-                  @if (!sidebarCollapsed()) { <span class="lbl">{{ i18n.t(item.label) }}</span> }
+                  @if (!sidebarCollapsed()) { <span class="lbl">{{ i18n.label(item.text, item.label) }}</span> }
                 </a>
               }
             }

@@ -5806,6 +5806,15 @@ namespace NT.QAMS.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<int?>("BaseViewVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("base_view_version");
+
+                    b.Property<string>("ChangeReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("change_reason");
+
                     b.Property<Guid>("ClientId")
                         .HasColumnType("uuid")
                         .HasColumnName("tenant_id");
@@ -5822,6 +5831,10 @@ namespace NT.QAMS.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("created_by_user_id");
 
+                    b.Property<string>("Customization")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("overrides");
+
                     b.Property<Guid>("MenuViewId")
                         .HasColumnType("uuid")
                         .HasColumnName("menu_view_id");
@@ -5833,6 +5846,10 @@ namespace NT.QAMS.Infrastructure.Persistence.Migrations
                     b.Property<string>("ModifiedBy")
                         .HasColumnType("text")
                         .HasColumnName("modified_by");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("integer")
+                        .HasColumnName("revision");
 
                     b.Property<uint>("xmin")
                         .IsConcurrencyToken()

@@ -2,7 +2,7 @@ import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { catchError, of } from 'rxjs';
 import { NavigationApiService } from './api/navigation-api.service';
 import { AuthService } from './auth.service';
-import { NavigationMenu } from './models';
+import { MenuLabel, NavigationMenu } from './models';
 import { PAGE_CATALOGUE, PAGE_GROUPS, PageEntry } from './page-catalogue';
 import { PermissionsService } from './permissions.service';
 
@@ -11,6 +11,8 @@ export interface NavItem {
   path: string;
   label: string;
   icon: string;
+  /** The client's own name for the page; shown instead of `label` when present. */
+  text?: MenuLabel | null;
 }
 
 /** A collapsible sidebar group. */
@@ -18,6 +20,8 @@ export interface NavGroup {
   key: string;
   label: string;
   items: NavItem[];
+  /** The client's own name for the module; shown instead of `label` when present. */
+  text?: MenuLabel | null;
 }
 
 /**
@@ -74,10 +78,11 @@ export class NavigationService {
   private fromServer(menu: NavigationMenu): NavGroup[] {
     return menu.groups.map((group) => ({
       key: group.key,
-      label: group.labelKey,
+      label: group.labelKey ?? '',
+      ...(group.label ? { text: group.label } : {}),
       items: group.items.flatMap((item) => {
         const page = this.pages.get(item.page);
-        return page ? [{ path: page.path, label: item.labelKey, icon: page.icon }] : [];
+        return page ? [{ path: page.path, label: item.labelKey, icon: page.icon, ...(item.label ? { text: item.label } : {}) }] : [];
       }),
     }));
   }

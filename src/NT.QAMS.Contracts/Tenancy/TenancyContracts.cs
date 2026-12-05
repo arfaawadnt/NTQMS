@@ -24,7 +24,8 @@ public sealed record TenantDto(
     string Status,
     DateTimeOffset CreatedAtUtc,
     string MenuViewCode,
-    string MenuViewName);
+    string MenuViewName,
+    bool MenuCustomized);
 
 /// <summary>
 /// Public, pre-authentication branding for a laboratory's own sign-in address.

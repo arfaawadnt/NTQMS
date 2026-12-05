@@ -46,24 +46,29 @@ public static class SystemMenuViews
 internal static class MenuViewProjection
 {
     /// <summary>
-    /// The view's modules with the pages <paramref name="isOffered"/> accepts, each
-    /// under the view's own name where it has one. Modules left empty are dropped.
+    /// The resolved modules with the pages <paramref name="isOffered"/> accepts.
+    /// Modules left empty are dropped unless <paramref name="keepEmpty"/> — the
+    /// designer shows them, a user's sidebar does not.
     /// </summary>
-    public static IReadOnlyList<NavigationGroupDto> Project(MenuView view, Func<PageDefinition, bool> isOffered) =>
-        view.Groups
+    public static IReadOnlyList<NavigationGroupDto> Project(
+        ResolvedMenu menu, Func<PageDefinition, bool> isOffered, bool keepEmpty = false) =>
+        menu.Groups
             .Select(group => new NavigationGroupDto(
                 group.Key,
                 group.LabelKey,
-                group.Pages
-                    .Select(PageCatalog.Find)
-                    .OfType<PageDefinition>()
-                    .Where(isOffered)
-                    .Select(page => new NavigationItemDto(
-                        page.Key,
-                        group.PageLabelKeys?.GetValueOrDefault(page.Key) ?? page.LabelKey))
-                    .ToArray()))
-            .Where(group => group.Items.Count > 0)
+                group.Items.Where(item => isOffered(item.Page)).Select(Item).ToArray(),
+                Label(group.Label)))
+            .Where(group => keepEmpty || group.Items.Count > 0)
             .ToArray();
+
+    public static NavigationItemDto Item(ResolvedMenuItem item) =>
+        new(item.Page.Key, item.LabelKey, Label(item.Label));
+
+    public static MenuLabel? Label(MenuLabelDto? label) =>
+        label is null ? null : new MenuLabel(label.En, label.Ar, label.Fr);
+
+    private static MenuLabelDto? Label(MenuLabel? label) =>
+        label is null ? null : new MenuLabelDto(label.En, label.Ar, label.Fr);
 }
 
 /// <summary>
@@ -78,19 +83,13 @@ public sealed class GetMyNavigationHandler(IAppDbContext db, IUserPrivileges pri
 {
     public async Task<NavigationDto> Handle(GetMyNavigationQuery q, CancellationToken ct)
     {
-        var assigned = tenant.TenantId is { } clientId
-            ? await db.TenantNavigations.AsNoTracking()
-                .Where(n => n.ClientId == clientId)
-                .Join(db.MenuViews.AsNoTracking(), n => n.MenuViewId, v => v.Id, (_, v) => v)
-                .SingleOrDefaultAsync(ct)
+        var navigation = tenant.TenantId is { } clientId
+            ? await db.TenantNavigations.AsNoTracking().SingleOrDefaultAsync(n => n.ClientId == clientId, ct)
             : null;
+        var view = await ClientMenu.ViewOfAsync(db, navigation, ct);
+        var menu = MenuResolver.Resolve(view, navigation?.Customization);
 
-        // A client nobody has assigned a view to is on NT Standard.
-        var view = assigned
-            ?? await db.MenuViews.AsNoTracking().SingleOrDefaultAsync(v => v.Code == StandardMenuView.Code, ct)
-            ?? throw new DomainException("MNV-404", "No menu view is available yet.");
-
-        return new NavigationDto(view.Code, view.Version, MenuViewProjection.Project(view, IsOffered));
+        return new NavigationDto(view.Code, view.Version, MenuViewProjection.Project(menu, IsOffered));
     }
 
     /// <summary>
@@ -128,7 +127,7 @@ public sealed class GetMenuViewsHandler(IAppDbContext db)
                 v.IsSystem,
                 v.Version,
                 assigned.GetValueOrDefault(v.Id) + (v.Code == StandardMenuView.Code ? unassigned : 0),
-                MenuViewProjection.Project(v, _ => true)))
+                MenuViewProjection.Project(MenuResolver.Resolve(v, null), _ => true)))
             .ToArray();
     }
 }
@@ -195,5 +194,147 @@ public static class MenuViewLookup
     {
         var view = await ByCodeAsync(db, code, ct);
         db.TenantNavigations.Add(TenantNavigation.Assign(clientId, view));
+    }
+}
+
+/// <summary>Loads what a client's menu is resolved from.</summary>
+internal static class ClientMenu
+{
+    /// <summary>The view a client is on: the one assigned, or NT Standard when none was.</summary>
+    public static async Task<MenuView> ViewOfAsync(IAppDbContext db, TenantNavigation? navigation, CancellationToken ct) =>
+        (navigation is null
+            ? await db.MenuViews.AsNoTracking().SingleOrDefaultAsync(v => v.Code == StandardMenuView.Code, ct)
+            : await db.MenuViews.AsNoTracking().SingleOrDefaultAsync(v => v.Id == navigation.MenuViewId, ct))
+        ?? throw new DomainException("MNV-404", "No menu view is available yet.");
+
+    /// <summary>
+    /// The client's navigation record for a change. A client still on NT Standard
+    /// by default has none, so one is opened for it on that view.
+    /// </summary>
+    public static async Task<(TenantNavigation Navigation, MenuView View)> ForChangeAsync(
+        IAppDbContext db, Guid clientId, CancellationToken ct)
+    {
+        if (!await db.Tenants.AnyAsync(t => t.Id == clientId, ct))
+        {
+            throw new DomainException("TENANT-404", "Tenant not found.");
+        }
+
+        var navigation = await db.TenantNavigations.SingleOrDefaultAsync(n => n.ClientId == clientId, ct);
+        var view = await ViewOfAsync(db, navigation, ct);
+        if (navigation is null)
+        {
+            navigation = TenantNavigation.Assign(clientId, view);
+            db.TenantNavigations.Add(navigation);
+        }
+
+        return (navigation, view);
+    }
+}
+
+/// <summary>Control-plane query: one client's menu as the designer opens it.</summary>
+public sealed record GetClientNavigationQuery(Guid ClientId) : IQuery<ClientNavigationDto>;
+
+public sealed class GetClientNavigationHandler(IAppDbContext db)
+    : IQueryHandler<GetClientNavigationQuery, ClientNavigationDto>
+{
+    public async Task<ClientNavigationDto> Handle(GetClientNavigationQuery q, CancellationToken ct)
+    {
+        var client = await db.Tenants.AsNoTracking()
+            .Where(t => t.Id == q.ClientId)
+            .Select(t => new { t.Id, t.Name })
+            .SingleOrDefaultAsync(ct)
+            ?? throw new DomainException("TENANT-404", "Tenant not found.");
+
+        var navigation = await db.TenantNavigations.AsNoTracking().SingleOrDefaultAsync(n => n.ClientId == q.ClientId, ct);
+        var view = await ClientMenu.ViewOfAsync(db, navigation, ct);
+        var menu = MenuResolver.Resolve(view, navigation?.Customization);
+
+        return new ClientNavigationDto(
+            client.Id,
+            client.Name,
+            view.Code,
+            view.Name,
+            view.Version,
+            navigation?.Customization is not null,
+            navigation?.BaseViewVersion,
+            navigation?.Revision ?? 0,
+            navigation?.ChangeReason,
+            MenuViewProjection.Project(menu, _ => true, keepEmpty: true),
+            menu.Hidden.Select(MenuViewProjection.Item).ToArray(),
+            PageCatalog.AlwaysOffered);
+    }
+}
+
+/// <summary>
+/// Control-plane command: save one client's own arrangement of its menu — module
+/// and page names, order, which module a page sits in, and which pages are left
+/// out. Other clients on the same view are unaffected, and nothing but the menu
+/// changes: routes, permissions and records stay as they are.
+/// </summary>
+[RequireRole(UserRole.PlatformAdmin)]
+public sealed record CustomizeClientMenuCommand(
+    Guid ClientId,
+    IReadOnlyList<CustomMenuGroupRequest> Groups,
+    IReadOnlyList<string> Hidden,
+    string Reason,
+    int Revision) : ICommand;
+
+public sealed class CustomizeClientMenuValidator : AbstractValidator<CustomizeClientMenuCommand>
+{
+    public CustomizeClientMenuValidator()
+    {
+        RuleFor(x => x.ClientId).NotEmpty();
+        RuleFor(x => x.Groups).NotEmpty();
+        RuleForEach(x => x.Groups).NotNull().ChildRules(group =>
+        {
+            group.RuleFor(g => g.Key).NotEmpty();
+            group.RuleFor(g => g.Items).NotNull();
+        });
+        RuleFor(x => x.Hidden).NotNull();
+        RuleFor(x => x.Reason).NotEmpty().MaximumLength(MenuCustomizationRules.MaxReasonLength);
+    }
+}
+
+public sealed class CustomizeClientMenuHandler(IAppDbContext db) : ICommandHandler<CustomizeClientMenuCommand>
+{
+    public async Task Handle(CustomizeClientMenuCommand command, CancellationToken ct)
+    {
+        var (navigation, view) = await ClientMenu.ForChangeAsync(db, command.ClientId, ct);
+
+        var customization = new MenuCustomization(
+            command.Groups
+                .Select(group => new CustomMenuGroup(
+                    group.Key,
+                    MenuViewProjection.Label(group.Label),
+                    group.Items.Select(item => new CustomMenuItem(item.Page, MenuViewProjection.Label(item.Label))).ToArray()))
+                .ToArray(),
+            command.Hidden);
+
+        navigation.Customize(view, customization, command.Reason, command.Revision);
+        await db.SaveChangesAsync(ct);
+    }
+}
+
+/// <summary>Control-plane command: discard a client's own arrangement so it follows its view again.</summary>
+[RequireRole(UserRole.PlatformAdmin)]
+public sealed record ResetClientMenuCommand(Guid ClientId, string Reason, int Revision) : ICommand;
+
+public sealed class ResetClientMenuValidator : AbstractValidator<ResetClientMenuCommand>
+{
+    public ResetClientMenuValidator()
+    {
+        RuleFor(x => x.ClientId).NotEmpty();
+        RuleFor(x => x.Reason).NotEmpty().MaximumLength(MenuCustomizationRules.MaxReasonLength);
+    }
+}
+
+public sealed class ResetClientMenuHandler(IAppDbContext db) : ICommandHandler<ResetClientMenuCommand>
+{
+    public async Task Handle(ResetClientMenuCommand command, CancellationToken ct)
+    {
+        var (navigation, view) = await ClientMenu.ForChangeAsync(db, command.ClientId, ct);
+
+        navigation.ResetToView(view, command.Reason, command.Revision);
+        await db.SaveChangesAsync(ct);
     }
 }

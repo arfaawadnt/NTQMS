@@ -146,6 +146,13 @@ public static class PageCatalog
         new("access-reviews", "nav.accessReviews", GroupAdministration, View(PermissionCatalog.AccessReviews)),
     ];
 
+    /// <summary>
+    /// Pages a client's menu must always place: without them a client could not
+    /// manage its own users, roles or sign-in security, and would have to ask the
+    /// platform for everything.
+    /// </summary>
+    public static readonly IReadOnlyList<string> AlwaysOffered = ["security-settings", "users", "roles"];
+
     private static readonly IReadOnlyDictionary<string, PageDefinition> ByKey =
         Pages.ToDictionary(p => p.Key, StringComparer.Ordinal);
 

@@ -276,6 +276,37 @@ export class I18nService {
     'menu.iso.page.surveys': { en: 'User & Patient Satisfaction', ar: 'رضا المستخدمين والمرضى', fr: 'Satisfaction des utilisateurs et des patients' },
     'menu.iso.page.audits': { en: 'Internal Audit', ar: 'التدقيق الداخلي', fr: 'Audit interne' },
     'menu.iso.page.standards': { en: 'Accreditation Readiness', ar: 'الجاهزية للاعتماد', fr: 'Préparation à l’accréditation' },
+    'menuDesigner.title': { en: 'Menu & Naming', ar: 'القائمة والتسميات', fr: 'Menu et libellés' },
+    'menuDesigner.subtitle': { en: 'Arrange and name this client’s menu. Only the menu changes: pages, permissions and records stay as they are, and a hidden page is not blocked.', ar: 'رتّب قائمة هذا العميل وسمِّ عناصرها. يتغير شكل القائمة فقط: الصفحات والصلاحيات والسجلات تبقى كما هي، والصفحة المخفية ليست محظورة.', fr: 'Organisez et nommez le menu de ce client. Seul le menu change : pages, droits et enregistrements restent inchangés, et une page masquée n’est pas bloquée.' },
+    'menuDesigner.back': { en: 'Back to tenants', ar: 'العودة إلى المستأجرين', fr: 'Retour aux locataires' },
+    'menuDesigner.customised': { en: 'Customised', ar: 'مخصّصة', fr: 'Personnalisé' },
+    'menuDesigner.asShipped': { en: 'As shipped', ar: 'كما هي في طريقة العرض', fr: 'Tel que livré' },
+    'menuDesigner.unsaved': { en: 'Unsaved changes', ar: 'تغييرات غير محفوظة', fr: 'Modifications non enregistrées' },
+    'menuDesigner.moduleName': { en: 'Module name', ar: 'اسم الوحدة', fr: 'Nom du module' },
+    'menuDesigner.newModule': { en: 'New module', ar: 'وحدة جديدة', fr: 'Nouveau module' },
+    'menuDesigner.addModule': { en: 'Add module', ar: 'إضافة وحدة', fr: 'Ajouter un module' },
+    'menuDesigner.removeModule': { en: 'Remove', ar: 'إزالة', fr: 'Supprimer' },
+    'menuDesigner.emptyModule': { en: 'No pages. An empty module is not shown to users.', ar: 'لا توجد صفحات. الوحدة الفارغة لا تظهر للمستخدمين.', fr: 'Aucune page. Un module vide n’est pas affiché aux utilisateurs.' },
+    'menuDesigner.moveUp': { en: 'Move up', ar: 'تحريك لأعلى', fr: 'Monter' },
+    'menuDesigner.moveDown': { en: 'Move down', ar: 'تحريك لأسفل', fr: 'Descendre' },
+    'menuDesigner.moveTo': { en: 'Move to…', ar: 'نقل إلى…', fr: 'Déplacer vers…' },
+    'menuDesigner.rename': { en: 'Rename', ar: 'إعادة تسمية', fr: 'Renommer' },
+    'menuDesigner.defaultName': { en: 'Default name', ar: 'الاسم الافتراضي', fr: 'Nom par défaut' },
+    'menuDesigner.hide': { en: 'Hide', ar: 'إخفاء', fr: 'Masquer' },
+    'menuDesigner.required': { en: 'Always shown', ar: 'تظهر دائمًا', fr: 'Toujours affichée' },
+    'menuDesigner.requiredHelp': { en: 'The client needs this page to manage its own users, roles and sign-in security.', ar: 'يحتاج العميل هذه الصفحة لإدارة مستخدميه وأدواره وأمان الدخول.', fr: 'Le client a besoin de cette page pour gérer ses utilisateurs, rôles et la sécurité de connexion.' },
+    'menuDesigner.hidden': { en: 'Hidden pages', ar: 'الصفحات المخفية', fr: 'Pages masquées' },
+    'menuDesigner.hiddenHelp': { en: 'Not shown in this client’s menu. Hiding is not access control.', ar: 'لا تظهر في قائمة هذا العميل. الإخفاء ليس تحكمًا في الوصول.', fr: 'Non affichées dans le menu de ce client. Masquer n’est pas un contrôle d’accès.' },
+    'menuDesigner.noneHidden': { en: 'No hidden pages.', ar: 'لا توجد صفحات مخفية.', fr: 'Aucune page masquée.' },
+    'menuDesigner.addTo': { en: 'Add to…', ar: 'إضافة إلى…', fr: 'Ajouter à…' },
+    'menuDesigner.reason': { en: 'Reason for change', ar: 'سبب التغيير', fr: 'Motif de la modification' },
+    'menuDesigner.reasonHelp': { en: 'Required. Recorded with the change.', ar: 'مطلوب. يُسجَّل مع التغيير.', fr: 'Obligatoire. Enregistré avec la modification.' },
+    'menuDesigner.save': { en: 'Save menu', ar: 'حفظ القائمة', fr: 'Enregistrer le menu' },
+    'menuDesigner.reset': { en: 'Reset to view', ar: 'إعادة إلى طريقة العرض', fr: 'Réinitialiser à la vue' },
+    'menuDesigner.saved': { en: 'Menu saved. The client’s users see it the next time they open the application.', ar: 'تم حفظ القائمة. سيراها مستخدمو العميل عند فتح التطبيق في المرة القادمة.', fr: 'Menu enregistré. Les utilisateurs du client le verront à la prochaine ouverture de l’application.' },
+    'menuDesigner.resetDone': { en: 'Menu reset to the view.', ar: 'تمت إعادة القائمة إلى طريقة العرض.', fr: 'Menu réinitialisé à la vue.' },
+    'tenants.customizeMenu': { en: 'Menu & naming', ar: 'القائمة والتسميات', fr: 'Menu et libellés' },
+    'tenants.menuCustomized': { en: 'Customised', ar: 'مخصّصة', fr: 'Personnalisé' },
     'nav.tenants': { en: 'Tenants', ar: 'المستأجرون', fr: 'Locataires' },
     'tenants.title': { en: 'Tenant Administration', ar: 'إدارة المستأجرين', fr: 'Administration des locataires' },
     'tenants.subtitle': { en: 'Provision laboratories and their first administrator.', ar: 'إنشاء المختبرات ومديرها الأول.', fr: 'Provisionner les laboratoires et leur premier administrateur.' },
@@ -2900,6 +2931,14 @@ export class I18nService {
   t(key: string): string {
     const entry = this.dict[key];
     return entry ? entry[this.lang()] : key;
+  }
+
+  /**
+   * A name that may have been written for one client. The written text wins, in
+   * the reader's language or else English; without one the i18n key is used.
+   */
+  label(text: { en?: string | null; ar?: string | null; fr?: string | null } | null | undefined, key: string | null): string {
+    return text?.[this.lang()] || text?.en || (key ? this.t(key) : '');
   }
 
   private restore(): Lang {

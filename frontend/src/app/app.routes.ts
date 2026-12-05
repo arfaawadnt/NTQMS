@@ -31,6 +31,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/platform/tenants.component').then((m) => m.TenantsComponent),
       },
       {
+        path: 'platform/tenants/:id/menu',
+        canActivate: [platformOnlyGuard],
+        loadComponent: () => import('./features/platform/menu-designer.component').then((m) => m.MenuDesignerComponent),
+      },
+      {
         path: 'platform/menu-views',
         canActivate: [platformOnlyGuard],
         loadComponent: () => import('./features/platform/menu-views.component').then((m) => m.MenuViewsComponent),

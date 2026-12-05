@@ -12399,5 +12399,41 @@ BEGIN
     VALUES ('20261205150915_AddTenantNavigation', '9.0.21');
     END IF;
 END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205153016_AddClientMenuCustomization') THEN
+    ALTER TABLE saas.tenant_navigation ADD base_view_version integer;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205153016_AddClientMenuCustomization') THEN
+    ALTER TABLE saas.tenant_navigation ADD change_reason character varying(500);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205153016_AddClientMenuCustomization') THEN
+    ALTER TABLE saas.tenant_navigation ADD overrides jsonb;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205153016_AddClientMenuCustomization') THEN
+    ALTER TABLE saas.tenant_navigation ADD revision integer NOT NULL DEFAULT 0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205153016_AddClientMenuCustomization') THEN
+    INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+    VALUES ('20261205153016_AddClientMenuCustomization', '9.0.21');
+    END IF;
+END $EF$;
 COMMIT;
 

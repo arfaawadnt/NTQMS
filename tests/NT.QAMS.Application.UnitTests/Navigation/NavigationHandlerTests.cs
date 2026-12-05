@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using NT.QAMS.Application.Abstractions;
 using NT.QAMS.Application.Navigation;
 using NT.QAMS.Application.Tenancy.Queries;
+using NT.QAMS.Contracts.Navigation;
 using NT.QAMS.Domain.Authorization;
 using NT.QAMS.Domain.Navigation;
 using NT.QAMS.Domain.Tenancy;
@@ -209,5 +210,137 @@ public class NavigationHandlerTests
         views.Single(v => v.Code == SystemMenuViewCatalog.Who).AssignedClients.Should().Be(0);
         views.Single(v => v.Code == SystemMenuViewCatalog.Gahar).Groups.SelectMany(g => g.Items)
             .Should().HaveCount(PageCatalog.Pages.Count);
+    }
+
+    private const string Reason = "Requested by the client's quality manager.";
+
+    /// <summary>The designer's payload: the client's current arrangement, ready to be altered and saved back.</summary>
+    private static List<CustomMenuGroupRequest> Editable(ClientNavigationDto navigation) =>
+        navigation.Groups
+            .Select(g => new CustomMenuGroupRequest(
+                g.Key, g.Label, g.Items.Select(i => new CustomMenuItemRequest(i.Page, i.Label)).ToList()))
+            .ToList();
+
+    private static CustomMenuGroupRequest Without(CustomMenuGroupRequest group, string page) =>
+        group with { Items = group.Items.Where(i => i.Page != page).ToList() };
+
+    [Fact]
+    public async Task A_client_never_assigned_a_view_opens_in_the_designer_on_the_standard_view()
+    {
+        await using var db = NewContext();
+        await SeedAsync(db);
+        var tenant = await AddClientAsync(db, "lab");
+
+        var navigation = await new GetClientNavigationHandler(db).Handle(
+            new GetClientNavigationQuery(tenant.Id), CancellationToken.None);
+
+        navigation.ViewCode.Should().Be(StandardMenuView.Code);
+        navigation.IsCustomized.Should().BeFalse();
+        navigation.Revision.Should().Be(0);
+        navigation.Hidden.Should().BeEmpty();
+        navigation.Groups.SelectMany(g => g.Items).Should().HaveCount(PageCatalog.Pages.Count);
+        navigation.AlwaysOffered.Should().BeEquivalentTo(["users", "roles", "security-settings"]);
+    }
+
+    [Fact]
+    public async Task A_saved_arrangement_changes_that_clients_menu_and_no_other()
+    {
+        await using var db = NewContext();
+        await SeedAsync(db);
+        var tenant = await AddClientAsync(db, "lab", Client.TenantId);
+        var other = await AddClientAsync(db, "other-lab");
+        var designer = new GetClientNavigationHandler(db);
+        var opened = await designer.Handle(new GetClientNavigationQuery(tenant.Id), CancellationToken.None);
+
+        var groups = Editable(opened);
+        var risk = groups.FindIndex(g => g.Key == PageCatalog.GroupRisk);
+        var improvement = groups.FindIndex(g => g.Key == PageCatalog.GroupImprovement);
+        var clinical = groups.FindIndex(g => g.Key == PageCatalog.GroupClinical);
+        groups[risk] = Without(groups[risk], "fmea");
+        groups[improvement] = groups[improvement] with
+        {
+            Items = [.. groups[improvement].Items, new CustomMenuItemRequest("fmea", new MenuLabelDto("Failure analysis", "تحليل الإخفاق", null))],
+        };
+        groups[clinical] = Without(groups[clinical], "mortality-review");
+
+        await new CustomizeClientMenuHandler(db).Handle(
+            new CustomizeClientMenuCommand(tenant.Id, groups, ["mortality-review"], Reason, opened.Revision),
+            CancellationToken.None);
+
+        var menu = await MenuFor(db, PermissionCatalog.AllKeys).Handle(new GetMyNavigationQuery(), CancellationToken.None);
+        menu.Groups.Single(g => g.Key == PageCatalog.GroupImprovement).Items[^1]
+            .Should().Be(new NavigationItemDto("fmea", "nav.fmea", new MenuLabelDto("Failure analysis", "تحليل الإخفاق", null)));
+        menu.Groups.SelectMany(g => g.Items).Select(i => i.Page).Should().NotContain("mortality-review");
+
+        var reopened = await designer.Handle(new GetClientNavigationQuery(tenant.Id), CancellationToken.None);
+        reopened.IsCustomized.Should().BeTrue();
+        reopened.Revision.Should().Be(1);
+        reopened.ChangeReason.Should().Be(Reason);
+        reopened.Hidden.Select(i => i.Page).Should().Equal("mortality-review");
+
+        var untouched = await designer.Handle(new GetClientNavigationQuery(other.Id), CancellationToken.None);
+        untouched.IsCustomized.Should().BeFalse();
+        untouched.Groups.Single(g => g.Key == PageCatalog.GroupRisk).Items.Select(i => i.Page).Should().Contain("fmea");
+
+        var tenants = await new GetTenantsHandler(db).Handle(new GetTenantsQuery(), CancellationToken.None);
+        tenants.Single(t => t.Id == tenant.Id).MenuCustomized.Should().BeTrue();
+        tenants.Single(t => t.Id == other.Id).MenuCustomized.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_save_prepared_from_an_older_revision_is_refused_and_changes_nothing()
+    {
+        await using var db = NewContext();
+        await SeedAsync(db);
+        var tenant = await AddClientAsync(db, "lab");
+        var opened = await new GetClientNavigationHandler(db).Handle(
+            new GetClientNavigationQuery(tenant.Id), CancellationToken.None);
+        var handler = new CustomizeClientMenuHandler(db);
+        await handler.Handle(
+            new CustomizeClientMenuCommand(tenant.Id, Editable(opened), [], Reason, opened.Revision), CancellationToken.None);
+
+        var stale = () => handler.Handle(
+            new CustomizeClientMenuCommand(tenant.Id, Editable(opened), [], "Second administrator.", opened.Revision),
+            CancellationToken.None);
+
+        (await stale.Should().ThrowAsync<DomainException>()).Which.Code.Should().Be("MNV-409");
+        (await db.TenantNavigations.AsNoTracking().SingleAsync()).ChangeReason.Should().Be(Reason);
+    }
+
+    [Fact]
+    public async Task Resetting_gives_the_client_its_view_back()
+    {
+        await using var db = NewContext();
+        await SeedAsync(db);
+        var tenant = await AddClientAsync(db, "lab", Client.TenantId);
+        var designer = new GetClientNavigationHandler(db);
+        var opened = await designer.Handle(new GetClientNavigationQuery(tenant.Id), CancellationToken.None);
+        var groups = Editable(opened);
+        var clinical = groups.FindIndex(g => g.Key == PageCatalog.GroupClinical);
+        groups[clinical] = Without(groups[clinical], "mortality-review");
+        await new CustomizeClientMenuHandler(db).Handle(
+            new CustomizeClientMenuCommand(tenant.Id, groups, ["mortality-review"], Reason, 0), CancellationToken.None);
+
+        await new ResetClientMenuHandler(db).Handle(
+            new ResetClientMenuCommand(tenant.Id, "Client asked for the standard menu back.", 1), CancellationToken.None);
+
+        var menu = await MenuFor(db, PermissionCatalog.AllKeys).Handle(new GetMyNavigationQuery(), CancellationToken.None);
+        menu.Groups.SelectMany(g => g.Items).Select(i => i.Page).Should().Equal(PageCatalog.Pages.Select(p => p.Key));
+        (await designer.Handle(new GetClientNavigationQuery(tenant.Id), CancellationToken.None)).IsCustomized.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task The_designer_and_a_save_refuse_a_client_that_does_not_exist()
+    {
+        await using var db = NewContext();
+        await SeedAsync(db);
+        var missing = Guid.CreateVersion7();
+
+        var open = () => new GetClientNavigationHandler(db).Handle(new GetClientNavigationQuery(missing), CancellationToken.None);
+        var save = () => new CustomizeClientMenuHandler(db).Handle(
+            new CustomizeClientMenuCommand(missing, [], [], Reason, 0), CancellationToken.None);
+
+        (await open.Should().ThrowAsync<DomainException>()).Which.Code.Should().Be("TENANT-404");
+        (await save.Should().ThrowAsync<DomainException>()).Which.Code.Should().Be("TENANT-404");
     }
 }

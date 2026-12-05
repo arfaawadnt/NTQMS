@@ -45,4 +45,34 @@ public sealed class TenantsController(ISender sender) : ControllerBase
         await sender.Send(new AssignClientMenuViewCommand(id, request.MenuViewCode), cancellationToken);
         return NoContent();
     }
+
+    /// <summary>One client's menu as the designer opens it: its arrangement and the pages left out.</summary>
+    [HttpGet("{id:guid}/navigation")]
+    [ProducesResponseType(typeof(ClientNavigationDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetNavigation(Guid id, CancellationToken cancellationToken) =>
+        Ok(await sender.Send(new GetClientNavigationQuery(id), cancellationToken));
+
+    /// <summary>Saves the client's own arrangement of its menu; the reason is recorded with the change.</summary>
+    [HttpPut("{id:guid}/navigation")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> SaveNavigation(
+        Guid id, SaveClientNavigationRequest request, CancellationToken cancellationToken)
+    {
+        await sender.Send(
+            new CustomizeClientMenuCommand(id, request.Groups, request.Hidden, request.Reason, request.Revision),
+            cancellationToken);
+        return NoContent();
+    }
+
+    /// <summary>Discards the client's own arrangement so that it follows its view again.</summary>
+    [HttpPost("{id:guid}/navigation/reset")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> ResetNavigation(
+        Guid id, ResetClientNavigationRequest request, CancellationToken cancellationToken)
+    {
+        await sender.Send(new ResetClientMenuCommand(id, request.Reason, request.Revision), cancellationToken);
+        return NoContent();
+    }
 }

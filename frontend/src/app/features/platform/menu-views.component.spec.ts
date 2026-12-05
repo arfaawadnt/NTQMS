@@ -15,7 +15,7 @@ const WHO: MenuView = {
 const STANDARD: MenuView = { id: 'v-std', code: 'nt-standard', name: 'NT Standard', isSystem: true, version: 1, assignedClients: 1, groups: [] };
 const LAB: Tenant = {
   id: 't-1', identifier: 'lab', name: 'Lab One', status: 'Active', createdAtUtc: '2026-12-05T00:00:00Z',
-  menuViewCode: 'nt-standard', menuViewName: 'NT Standard',
+  menuViewCode: 'nt-standard', menuViewName: 'NT Standard', menuCustomized: false,
 };
 
 describe('MenuViewsComponent', () => {
