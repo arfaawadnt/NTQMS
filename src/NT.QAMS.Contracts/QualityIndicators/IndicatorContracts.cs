@@ -18,6 +18,9 @@ public sealed record SetIndicatorTargetsRequest(
 public sealed record RecordMeasurementRequest(
     DateOnly Period, decimal Numerator, decimal Denominator, string? Note = null);
 
+/// <summary>Records a period from the observation audits of a tool; <c>Unit</c> null means every unit.</summary>
+public sealed record RecordMeasurementFromObservationsRequest(string ToolCode, DateOnly Period, string? Unit);
+
 public sealed record IndicatorMeasurementDto(
     Guid Id, DateOnly Period, decimal Numerator, decimal Denominator, decimal Value,
     string Status, Guid EnteredBy, DateTimeOffset RecordedAtUtc, string? Note);

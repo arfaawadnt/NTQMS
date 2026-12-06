@@ -22,6 +22,7 @@ using NT.QAMS.Domain.Registers;
 using MortalityReviewAggregate = NT.QAMS.Domain.MortalityReview.MortalityReview;
 using NT.QAMS.Domain.Improvement;
 using NT.QAMS.Domain.Notifications;
+using NT.QAMS.Domain.ObservationAudits;
 using NT.QAMS.Domain.Organization;
 using NT.QAMS.Domain.PatientExperience;
 using NT.QAMS.Domain.PatientSafety;
@@ -94,6 +95,7 @@ public sealed class AppDbContext(
     public DbSet<PatientSafetyEvent> PatientSafetyEvents => Set<PatientSafetyEvent>();
     public DbSet<HaiCase> HaiCases => Set<HaiCase>();
     public DbSet<DeviceExposure> DeviceExposures => Set<DeviceExposure>();
+    public DbSet<ObservationAudit> ObservationAudits => Set<ObservationAudit>();
     public DbSet<TrainingCourse> TrainingCourses => Set<TrainingCourse>();
     public DbSet<TrainingSession> TrainingSessions => Set<TrainingSession>();
     public DbSet<MortalityReviewAggregate> MortalityReviews => Set<MortalityReviewAggregate>();

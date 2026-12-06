@@ -4,7 +4,8 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   CreatedResource, DEFAULT_PAGE_SIZE, DefineIndicatorRequest, IndicatorControlChart, IndicatorDetail,
-  IndicatorListItem, Paged, RecordMeasurementRequest, SetIndicatorTargetsRequest, UpdateIndicatorDefinitionRequest,
+  IndicatorListItem, Paged, RecordMeasurementFromObservationsRequest, RecordMeasurementRequest, SetIndicatorTargetsRequest,
+  UpdateIndicatorDefinitionRequest,
 } from '../models';
 
 /**
@@ -45,6 +46,11 @@ export class IndicatorsApiService {
 
   recordMeasurement(id: string, body: RecordMeasurementRequest): Observable<{ measurementId: string }> {
     return this.http.post<{ measurementId: string }>(`${this.base}/${id}/measurements`, body);
+  }
+
+  /** Records a period's measurement from the observation audits of one tool. */
+  recordMeasurementFromObservations(id: string, body: RecordMeasurementFromObservationsRequest): Observable<{ measurementId: string }> {
+    return this.http.post<{ measurementId: string }>(`${this.base}/${id}/measurements/from-observations`, body);
   }
 
   retire(id: string): Observable<void> {

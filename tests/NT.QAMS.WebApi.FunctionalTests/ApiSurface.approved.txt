@@ -148,6 +148,10 @@ GET /api/notifications/mail-settings
 GET /api/notifications/mine
 GET /api/notifications/monitor
 GET /api/notifications/rules
+GET /api/observation-audits
+GET /api/observation-audits/compliance
+GET /api/observation-audits/tools
+GET /api/observation-audits/{id}
 GET /api/org-context/interested-parties
 GET /api/org-context/issues
 GET /api/outlier-screenings
@@ -346,6 +350,10 @@ GET /api/v{version}/notifications/mail-settings
 GET /api/v{version}/notifications/mine
 GET /api/v{version}/notifications/monitor
 GET /api/v{version}/notifications/rules
+GET /api/v{version}/observation-audits
+GET /api/v{version}/observation-audits/compliance
+GET /api/v{version}/observation-audits/tools
+GET /api/v{version}/observation-audits/{id}
 GET /api/v{version}/org-context/interested-parties
 GET /api/v{version}/org-context/issues
 GET /api/v{version}/outlier-screenings
@@ -563,6 +571,7 @@ POST /api/incidents/{id}/timeline
 POST /api/incidents/{id}/triage
 POST /api/indicators
 POST /api/indicators/{id}/measurements
+POST /api/indicators/{id}/measurements/from-observations
 POST /api/indicators/{id}/retire
 POST /api/indicators/{id}/targets
 POST /api/infection-control/cases
@@ -636,6 +645,8 @@ POST /api/nonconformances/{id}/triage
 POST /api/nonconformances/{id}/verify
 POST /api/notifications/rules
 POST /api/notifications/{id}/read
+POST /api/observation-audits
+POST /api/observation-audits/{id}/void
 POST /api/org-context/interested-parties
 POST /api/org-context/interested-parties/{id}/archive
 POST /api/org-context/issues
@@ -887,6 +898,7 @@ POST /api/v{version}/incidents/{id}/timeline
 POST /api/v{version}/incidents/{id}/triage
 POST /api/v{version}/indicators
 POST /api/v{version}/indicators/{id}/measurements
+POST /api/v{version}/indicators/{id}/measurements/from-observations
 POST /api/v{version}/indicators/{id}/retire
 POST /api/v{version}/indicators/{id}/targets
 POST /api/v{version}/infection-control/cases
@@ -960,6 +972,8 @@ POST /api/v{version}/nonconformances/{id}/triage
 POST /api/v{version}/nonconformances/{id}/verify
 POST /api/v{version}/notifications/rules
 POST /api/v{version}/notifications/{id}/read
+POST /api/v{version}/observation-audits
+POST /api/v{version}/observation-audits/{id}/void
 POST /api/v{version}/org-context/interested-parties
 POST /api/v{version}/org-context/interested-parties/{id}/archive
 POST /api/v{version}/org-context/issues

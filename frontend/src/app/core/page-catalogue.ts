@@ -92,6 +92,7 @@ export const PAGE_CATALOGUE: readonly PageEntry[] = [
 
   { page: 'patient-safety', path: '/patient-safety', icon: 'patientSafety', label: 'nav.patientSafety', group: 'clinical' },
   { page: 'infection-control', path: '/infection-control', icon: 'infectionControl', label: 'nav.infectionControl', group: 'clinical' },
+  { page: 'observation-audits', path: '/observation-audits', icon: 'observationAudits', label: 'nav.observationAudits', group: 'clinical', permission: 'observation-audits.view' },
   { page: 'mortality-review', path: '/mortality-review', icon: 'mortalityReview', label: 'nav.mortalityReview', group: 'clinical' },
   { page: 'credentialing', path: '/credentialing', icon: 'credentialing', label: 'nav.credentialing', group: 'clinical' },
   { page: 'eoc', path: '/eoc', icon: 'eoc', label: 'nav.eoc', group: 'clinical' },

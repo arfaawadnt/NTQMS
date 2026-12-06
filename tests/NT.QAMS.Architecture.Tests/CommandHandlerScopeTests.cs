@@ -84,6 +84,9 @@ public class CommandHandlerScopeTests
             // this client and reads its label before it writes the RegisterRecord.
             ["CreateRegisterRecordHandler"] = ["AnalyticalQuality", "Equipment"],
             ["RaiseNcFromRoundFindingHandler"] = ["Improvement"],
+            // A measurement taken from observation audits: the handler totals that module's
+            // recorded audits for the period (a read) and writes only its own indicator.
+            ["RecordMeasurementFromObservationsHandler"] = ["ObservationAudits"],
         };
 
     [Fact]

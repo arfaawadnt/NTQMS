@@ -3456,3 +3456,36 @@ export interface RegisterRecordDetail {
   evidence: RegisterEvidence[]; linkedNcId: string | null; linkedNcRef: string | null;
   sourceKind: RegisterSourceKind | null; sourceId: string | null; sourceRef: string | null;
 }
+
+// ── Observation audits ──────────────────────────────────────────────────────
+export type ObservationAuditStatus = 'Recorded' | 'Voided';
+export const OBSERVATION_AUDIT_STATUSES: readonly ObservationAuditStatus[] = ['Recorded', 'Voided'];
+
+/** A shipped observation tool; names come from i18n (obs.tool.{code}, obs.crit.{code}.{criterion}). */
+export interface ObservationTool { code: string; criteria: string[]; }
+export interface ObservationCount { criterionKey: string; opportunities: number; compliant: number; }
+export interface RecordObservationAuditRequest {
+  toolCode: string; unit: string; observedOn: string; counts: ObservationCount[];
+  notes: string | null; departmentId: string | null;
+}
+export interface ObservationAuditListItem {
+  id: string; auditRef: string; toolCode: string; unit: string; observedOn: string;
+  opportunities: number; compliant: number; compliancePercent: number | null; status: ObservationAuditStatus;
+}
+export interface ObservationAuditDetail extends ObservationAuditListItem {
+  departmentId: string | null; observerUserId: string; observerName: string | null; notes: string | null;
+  voidReason: string | null; voidedAtUtc: string | null; counts: ObservationCount[];
+}
+export interface ObservationUnitMonth {
+  unit: string; month: string; audits: number; opportunities: number; compliant: number; compliancePercent: number | null;
+}
+export interface ObservationCriterionTotal {
+  criterionKey: string; opportunities: number; compliant: number; compliancePercent: number | null;
+}
+/** Compliance of one tool over whole months; a percentage is null where nothing was observed. */
+export interface ObservationCompliance {
+  toolCode: string; from: string; to: string; audits: number; opportunities: number; compliant: number;
+  compliancePercent: number | null; byUnitAndMonth: ObservationUnitMonth[]; byCriterion: ObservationCriterionTotal[];
+}
+/** Records an indicator period from a tool's audits; unit null means every unit. */
+export interface RecordMeasurementFromObservationsRequest { toolCode: string; period: string; unit: string | null; }

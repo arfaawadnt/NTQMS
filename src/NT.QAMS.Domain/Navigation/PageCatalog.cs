@@ -120,6 +120,7 @@ public static class PageCatalog
         // ── Clinical governance ──────────────────────────────────────────────
         new("patient-safety", "nav.patientSafety", GroupClinical, null),
         new("infection-control", "nav.infectionControl", GroupClinical, null),
+        new("observation-audits", "nav.observationAudits", GroupClinical, View(PermissionCatalog.ObservationAudits)),
         new("mortality-review", "nav.mortalityReview", GroupClinical, null),
         new("credentialing", "nav.credentialing", GroupClinical, null),
         new("eoc", "nav.eoc", GroupClinical, null),

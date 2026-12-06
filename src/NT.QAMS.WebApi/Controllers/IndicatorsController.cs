@@ -83,6 +83,17 @@ public sealed class IndicatorsController(ISender sender) : ControllerBase
         return Ok(new { measurementId });
     }
 
+    /// <summary>Records a period's measurement from the observation audits of one tool.</summary>
+    [HttpPost("{id:guid}/measurements/from-observations")]
+    [RequirePermission(PermissionCatalog.Indicators, PermissionAction.Create)]
+    public async Task<IActionResult> RecordMeasurementFromObservations(
+        Guid id, RecordMeasurementFromObservationsRequest request, CancellationToken ct)
+    {
+        var measurementId = await sender.Send(new RecordMeasurementFromObservationsCommand(
+            id, request.ToolCode, request.Period, request.Unit), ct);
+        return Ok(new { measurementId });
+    }
+
     [HttpPost("{id:guid}/retire")]
     [RequirePermission(PermissionCatalog.Indicators, PermissionAction.Void)]
     public async Task<IActionResult> Retire(Guid id, CancellationToken ct)

@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using NT.QAMS.Application.Abstractions;
 using NT.QAMS.Domain.Authorization;
+using NT.QAMS.Domain.ObservationAudits;
 using NT.QAMS.Domain.QualityIndicators;
 using NT.QAMS.SharedKernel.Abstractions;
 using NT.QAMS.SharedKernel.Primitives;
@@ -112,6 +113,26 @@ public sealed class RecordMeasurementValidator : AbstractValidator<RecordMeasure
     }
 }
 
+/// <summary>
+/// Records a period's measurement from the observation audits of one tool: the
+/// numerator is the compliant count and the denominator the opportunities observed
+/// in the indicator's period, so the governed number is the audited number and
+/// nobody retypes it. Voided audits are left out.
+/// </summary>
+/// <param name="Unit">One unit only, or null for every unit.</param>
+[RequirePermissionPolicy(PermissionCatalog.Indicators, PermissionAction.Create)]
+public sealed record RecordMeasurementFromObservationsCommand(
+    Guid IndicatorId, string ToolCode, DateOnly Period, string? Unit = null) : ICommand<Guid>;
+
+public sealed class RecordMeasurementFromObservationsValidator : AbstractValidator<RecordMeasurementFromObservationsCommand>
+{
+    public RecordMeasurementFromObservationsValidator()
+    {
+        RuleFor(x => x.ToolCode).NotEmpty();
+        RuleFor(x => x.Unit).MaximumLength(ObservationAudit.MaxUnitLength);
+    }
+}
+
 internal static class IndicatorLoader
 {
     public static async Task<QualityIndicator> LoadAsync(IAppDbContext db, Guid id, CancellationToken ct) =>
@@ -150,6 +171,48 @@ public sealed class RetireIndicatorHandler(IAppDbContext db) : ICommandHandler<R
     {
         (await IndicatorLoader.LoadAsync(db, c.IndicatorId, ct)).Retire();
         await db.SaveChangesAsync(ct);
+    }
+}
+
+public sealed class RecordMeasurementFromObservationsHandler(
+    IAppDbContext db, ICurrentUser user, IUserPrivileges privileges, IClock clock)
+    : ICommandHandler<RecordMeasurementFromObservationsCommand, Guid>
+{
+    public async Task<Guid> Handle(RecordMeasurementFromObservationsCommand c, CancellationToken ct)
+    {
+        var actor = user.UserId ?? throw new DomainException("AUTH-003", "An authenticated user is required.");
+
+        // The figures come from another module: the actor must be allowed to see them there.
+        if (!privileges.Has(PermissionCatalog.Key(PermissionCatalog.ObservationAudits, PermissionAction.View)))
+        {
+            throw new DomainException("AUTHZ-017", "Viewing observation audits is required to use their figures.");
+        }
+
+        var tool = ObservationToolCatalog.Find(c.ToolCode)
+            ?? throw new DomainException("OBS-404", "There is no such observation tool.");
+        var indicator = await IndicatorLoader.LoadAsync(db, c.IndicatorId, ct);
+
+        var from = indicator.NormalizePeriod(c.Period);
+        var before = indicator.NextPeriod(from);
+        var unit = string.IsNullOrWhiteSpace(c.Unit) ? null : c.Unit.Trim();
+
+        var audits = await db.ObservationAudits.AsNoTracking()
+            .Where(a => a.ToolCode == tool.Code && a.Status == ObservationAuditStatus.Recorded
+                && a.ObservedOn >= from && a.ObservedOn < before && (unit == null || a.Unit == unit))
+            .Select(a => new { a.Opportunities, a.Compliant })
+            .ToListAsync(ct);
+
+        var opportunities = audits.Sum(a => a.Opportunities);
+        if (opportunities == 0)
+        {
+            throw new DomainException("IND-021", "No observation audits were recorded for this tool in that period.");
+        }
+
+        var note = $"From {audits.Count} observation audit(s), tool '{tool.Code}', {unit ?? "all units"}.";
+        var id = indicator.RecordMeasurement(
+            from, audits.Sum(a => a.Compliant), opportunities, actor, clock.UtcNow, note);
+        await db.SaveChangesAsync(ct);
+        return id;
     }
 }
 

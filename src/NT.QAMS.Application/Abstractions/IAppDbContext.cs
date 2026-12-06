@@ -21,6 +21,7 @@ using NT.QAMS.Domain.Registers;
 using MortalityReviewAggregate = NT.QAMS.Domain.MortalityReview.MortalityReview;
 using NT.QAMS.Domain.Improvement;
 using NT.QAMS.Domain.Notifications;
+using NT.QAMS.Domain.ObservationAudits;
 using NT.QAMS.Domain.Organization;
 using NT.QAMS.Domain.PatientExperience;
 using NT.QAMS.Domain.PatientSafety;
@@ -78,6 +79,7 @@ public interface IAppDbContext
     DbSet<PatientSafetyEvent> PatientSafetyEvents { get; }
     DbSet<HaiCase> HaiCases { get; }
     DbSet<DeviceExposure> DeviceExposures { get; }
+    DbSet<ObservationAudit> ObservationAudits { get; }
     DbSet<TrainingCourse> TrainingCourses { get; }
     DbSet<TrainingSession> TrainingSessions { get; }
     DbSet<MortalityReviewAggregate> MortalityReviews { get; }

@@ -29,7 +29,7 @@ public class ModuleBoundaryTests
         "RiskGovernance", "Sla", "SupplierQuality", "Tenancy", "Navigation", "Registers",
         // HQMS hospital contexts (feature/hqms-hospital-modules)
         "Accreditation", "Committees", "Credentialing", "EnvironmentOfCare",
-        "IncidentReporting", "InfectionControl", "Integration", "MortalityReview",
+        "IncidentReporting", "InfectionControl", "Integration", "MortalityReview", "ObservationAudits",
         "PatientExperience", "PatientSafety", "QualityIndicators", "TrainingManagement",
     ];
 

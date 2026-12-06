@@ -18,7 +18,7 @@ namespace NT.QAMS.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.21")
+                .HasAnnotation("ProductVersion", "9.0.23")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -6119,6 +6119,119 @@ namespace NT.QAMS.Infrastructure.Persistence.Migrations
                     b.ToTable("tenant_mail_settings", "qams");
                 });
 
+            modelBuilder.Entity("NT.QAMS.Domain.ObservationAudits.ObservationAudit", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AuditRef")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("audit_ref");
+
+                    b.Property<Guid?>("BranchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("branch_id");
+
+                    b.Property<int>("Compliant")
+                        .HasColumnType("integer")
+                        .HasColumnName("compliant");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<Guid?>("DepartmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("department_id");
+
+                    b.Property<DateTimeOffset?>("ModifiedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at_utc");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("modified_by");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text")
+                        .HasColumnName("notes");
+
+                    b.Property<DateOnly>("ObservedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("observed_on");
+
+                    b.Property<Guid>("ObserverUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("observer_user_id");
+
+                    b.Property<int>("Opportunities")
+                        .HasColumnType("integer")
+                        .HasColumnName("opportunities");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("ToolCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("tool_code");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("unit");
+
+                    b.Property<string>("VoidReason")
+                        .HasColumnType("text")
+                        .HasColumnName("void_reason");
+
+                    b.Property<DateTimeOffset?>("VoidedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("voided_at_utc");
+
+                    b.Property<Guid?>("VoidedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("voided_by");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("TenantId", "Id")
+                        .HasName("pk_observation_audit");
+
+                    b.HasIndex("TenantId", "AuditRef")
+                        .IsUnique()
+                        .HasDatabaseName("ux_observation_audit_tenant_id_audit_ref");
+
+                    b.HasIndex("TenantId", "ToolCode", "ObservedOn")
+                        .HasDatabaseName("ix_observation_audit_tenant_id_tool_code_observed_on");
+
+                    b.ToTable("observation_audit", "qams");
+                });
+
             modelBuilder.Entity("NT.QAMS.Domain.Organization.Branch", b =>
                 {
                     b.Property<Guid>("TenantId")
@@ -10752,6 +10865,53 @@ namespace NT.QAMS.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_tenant_navigation_menu_view_menu_view_id");
+                });
+
+            modelBuilder.Entity("NT.QAMS.Domain.ObservationAudits.ObservationAudit", b =>
+                {
+                    b.OwnsMany("NT.QAMS.Domain.ObservationAudits.ObservationLine", "Lines", b1 =>
+                        {
+                            b1.Property<Guid>("TenantId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("tenant_id");
+
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<int>("Compliant")
+                                .HasColumnType("integer")
+                                .HasColumnName("compliant");
+
+                            b1.Property<string>("CriterionKey")
+                                .IsRequired()
+                                .HasMaxLength(50)
+                                .HasColumnType("character varying(50)")
+                                .HasColumnName("criterion_key");
+
+                            b1.Property<int>("Opportunities")
+                                .HasColumnType("integer")
+                                .HasColumnName("opportunities");
+
+                            b1.Property<Guid>("observation_audit_id")
+                                .HasColumnType("uuid")
+                                .HasColumnName("observation_audit_id");
+
+                            b1.HasKey("TenantId", "Id")
+                                .HasName("pk_observation_line");
+
+                            b1.HasIndex("TenantId", "observation_audit_id", "CriterionKey")
+                                .IsUnique()
+                                .HasDatabaseName("ux_observation_line_tenant_audit_criterion");
+
+                            b1.ToTable("observation_line", "qams");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TenantId", "observation_audit_id")
+                                .HasConstraintName("fk_observation_line_audit");
+                        });
+
+                    b.Navigation("Lines");
                 });
 
             modelBuilder.Entity("NT.QAMS.Domain.Organization.Department", b =>

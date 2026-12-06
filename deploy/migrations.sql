@@ -82,7 +82,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260721211309_InitialFoundation') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260721211309_InitialFoundation', '9.0.21');
+    VALUES ('20260721211309_InitialFoundation', '9.0.23');
     END IF;
 END $EF$;
 
@@ -226,7 +226,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260721214118_IdentityAndImprovement') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260721214118_IdentityAndImprovement', '9.0.21');
+    VALUES ('20260721214118_IdentityAndImprovement', '9.0.23');
     END IF;
 END $EF$;
 
@@ -336,7 +336,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260721215255_DocumentControl') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260721215255_DocumentControl', '9.0.21');
+    VALUES ('20260721215255_DocumentControl', '9.0.23');
     END IF;
 END $EF$;
 
@@ -442,7 +442,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260721220535_AuditManagement') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260721220535_AuditManagement', '9.0.21');
+    VALUES ('20260721220535_AuditManagement', '9.0.23');
     END IF;
 END $EF$;
 
@@ -641,7 +641,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260721221903_ResourcesModules') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260721221903_ResourcesModules', '9.0.21');
+    VALUES ('20260721221903_ResourcesModules', '9.0.23');
     END IF;
 END $EF$;
 
@@ -901,7 +901,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260721223052_GovernanceAndSuppliers') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260721223052_GovernanceAndSuppliers', '9.0.21');
+    VALUES ('20260721223052_GovernanceAndSuppliers', '9.0.23');
     END IF;
 END $EF$;
 
@@ -1118,7 +1118,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260721224327_OrgAndNotifications') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260721224327_OrgAndNotifications', '9.0.21');
+    VALUES ('20260721224327_OrgAndNotifications', '9.0.23');
     END IF;
 END $EF$;
 
@@ -1289,7 +1289,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260721225752_AnalyticalQuality') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260721225752_AnalyticalQuality', '9.0.21');
+    VALUES ('20260721225752_AnalyticalQuality', '9.0.23');
     END IF;
 END $EF$;
 
@@ -1459,7 +1459,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260721231005_RecordsAndSla') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260721231005_RecordsAndSla', '9.0.21');
+    VALUES ('20260721231005_RecordsAndSla', '9.0.23');
     END IF;
 END $EF$;
 
@@ -1624,7 +1624,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260721232300_ComplianceAndAuth') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260721232300_ComplianceAndAuth', '9.0.21');
+    VALUES ('20260721232300_ComplianceAndAuth', '9.0.23');
     END IF;
 END $EF$;
 
@@ -1687,7 +1687,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260724233505_Complaints') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260724233505_Complaints', '9.0.21');
+    VALUES ('20260724233505_Complaints', '9.0.23');
     END IF;
 END $EF$;
 
@@ -1742,7 +1742,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260724235242_ReportingKpiSnapshots') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260724235242_ReportingKpiSnapshots', '9.0.21');
+    VALUES ('20260724235242_ReportingKpiSnapshots', '9.0.23');
     END IF;
 END $EF$;
 
@@ -1862,7 +1862,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260725001513_RecordAllocation') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260725001513_RecordAllocation', '9.0.21');
+    VALUES ('20260725001513_RecordAllocation', '9.0.23');
     END IF;
 END $EF$;
 
@@ -1917,7 +1917,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260725005044_FieldChangeLedger') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260725005044_FieldChangeLedger', '9.0.21');
+    VALUES ('20260725005044_FieldChangeLedger', '9.0.23');
     END IF;
 END $EF$;
 
@@ -1952,7 +1952,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260725010119_PasswordPolicy') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260725010119_PasswordPolicy', '9.0.21');
+    VALUES ('20260725010119_PasswordPolicy', '9.0.23');
     END IF;
 END $EF$;
 
@@ -1981,7 +1981,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260725054703_DocumentReviewCycles') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260725054703_DocumentReviewCycles', '9.0.21');
+    VALUES ('20260725054703_DocumentReviewCycles', '9.0.23');
     END IF;
 END $EF$;
 
@@ -2065,7 +2065,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260725061912_UncertaintyBudgets') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260725061912_UncertaintyBudgets', '9.0.21');
+    VALUES ('20260725061912_UncertaintyBudgets', '9.0.23');
     END IF;
 END $EF$;
 
@@ -2153,7 +2153,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260725065112_MetrologicalTraceability') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260725065112_MetrologicalTraceability', '9.0.21');
+    VALUES ('20260725065112_MetrologicalTraceability', '9.0.23');
     END IF;
 END $EF$;
 
@@ -2225,7 +2225,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260725070822_PersonnelAuthorizationMatrix') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260725070822_PersonnelAuthorizationMatrix', '9.0.21');
+    VALUES ('20260725070822_PersonnelAuthorizationMatrix', '9.0.23');
     END IF;
 END $EF$;
 
@@ -2307,7 +2307,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260725073957_EnvironmentalMonitoring') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260725073957_EnvironmentalMonitoring', '9.0.21');
+    VALUES ('20260725073957_EnvironmentalMonitoring', '9.0.23');
     END IF;
 END $EF$;
 
@@ -2429,7 +2429,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260725075423_PtPlanAndAuditTrailReview') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260725075423_PtPlanAndAuditTrailReview', '9.0.21');
+    VALUES ('20260725075423_PtPlanAndAuditTrailReview', '9.0.23');
     END IF;
 END $EF$;
 
@@ -2561,7 +2561,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260725080545_ObjectivesAndFeedback') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260725080545_ObjectivesAndFeedback', '9.0.21');
+    VALUES ('20260725080545_ObjectivesAndFeedback', '9.0.23');
     END IF;
 END $EF$;
 
@@ -2685,7 +2685,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260725081714_ImpartialityAndOrgContext') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260725081714_ImpartialityAndOrgContext', '9.0.21');
+    VALUES ('20260725081714_ImpartialityAndOrgContext', '9.0.23');
     END IF;
 END $EF$;
 
@@ -2773,7 +2773,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260725114820_MethodComparison') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260725114820_MethodComparison', '9.0.21');
+    VALUES ('20260725114820_MethodComparison', '9.0.23');
     END IF;
 END $EF$;
 
@@ -2856,7 +2856,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260725120132_LinearityStudies') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260725120132_LinearityStudies', '9.0.21');
+    VALUES ('20260725120132_LinearityStudies', '9.0.23');
     END IF;
 END $EF$;
 
@@ -2940,7 +2940,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260725122046_DetectionLimitStudies') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260725122046_DetectionLimitStudies', '9.0.21');
+    VALUES ('20260725122046_DetectionLimitStudies', '9.0.23');
     END IF;
 END $EF$;
 
@@ -3023,7 +3023,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260725175812_ReferenceIntervalStudies') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260725175812_ReferenceIntervalStudies', '9.0.21');
+    VALUES ('20260725175812_ReferenceIntervalStudies', '9.0.23');
     END IF;
 END $EF$;
 
@@ -3082,7 +3082,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260725182042_SigmaAssessments') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260725182042_SigmaAssessments', '9.0.21');
+    VALUES ('20260725182042_SigmaAssessments', '9.0.23');
     END IF;
 END $EF$;
 
@@ -3169,7 +3169,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260725183152_PrecisionStudies') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260725183152_PrecisionStudies', '9.0.21');
+    VALUES ('20260725183152_PrecisionStudies', '9.0.23');
     END IF;
 END $EF$;
 
@@ -3519,7 +3519,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260725201422_AnalyticalComplianceModules') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260725201422_AnalyticalComplianceModules', '9.0.21');
+    VALUES ('20260725201422_AnalyticalComplianceModules', '9.0.23');
     END IF;
 END $EF$;
 
@@ -3558,7 +3558,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260726081443_ActivateForcedTenantRls') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260726081443_ActivateForcedTenantRls', '9.0.21');
+    VALUES ('20260726081443_ActivateForcedTenantRls', '9.0.23');
     END IF;
 END $EF$;
 
@@ -3746,7 +3746,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260726084134_SignedRecordImmutability') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260726084134_SignedRecordImmutability', '9.0.21');
+    VALUES ('20260726084134_SignedRecordImmutability', '9.0.23');
     END IF;
 END $EF$;
 
@@ -3785,7 +3785,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260726103650_RelaxAuditRlsWriteCheck') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260726103650_RelaxAuditRlsWriteCheck', '9.0.21');
+    VALUES ('20260726103650_RelaxAuditRlsWriteCheck', '9.0.23');
     END IF;
 END $EF$;
 
@@ -3800,7 +3800,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260726132544_TenantMfaPolicy') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260726132544_TenantMfaPolicy', '9.0.21');
+    VALUES ('20260726132544_TenantMfaPolicy', '9.0.23');
     END IF;
 END $EF$;
 
@@ -3822,7 +3822,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260726190957_QcTargetEffectiveDating') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260726190957_QcTargetEffectiveDating', '9.0.21');
+    VALUES ('20260726190957_QcTargetEffectiveDating', '9.0.23');
     END IF;
 END $EF$;
 
@@ -4187,7 +4187,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260726192118_CreatedByUserIdForSoD') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260726192118_CreatedByUserIdForSoD', '9.0.21');
+    VALUES ('20260726192118_CreatedByUserIdForSoD', '9.0.23');
     END IF;
 END $EF$;
 
@@ -4202,7 +4202,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260726193528_FieldChangeReason') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260726193528_FieldChangeReason', '9.0.21');
+    VALUES ('20260726193528_FieldChangeReason', '9.0.23');
     END IF;
 END $EF$;
 
@@ -4231,7 +4231,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260726195821_ArchiveLegalHold') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260726195821_ArchiveLegalHold', '9.0.21');
+    VALUES ('20260726195821_ArchiveLegalHold', '9.0.23');
     END IF;
 END $EF$;
 
@@ -4303,7 +4303,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260726203026_QualityPolicy') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260726203026_QualityPolicy', '9.0.21');
+    VALUES ('20260726203026_QualityPolicy', '9.0.23');
     END IF;
 END $EF$;
 
@@ -4366,7 +4366,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260726204141_DocumentAcknowledgement') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260726204141_DocumentAcknowledgement', '9.0.21');
+    VALUES ('20260726204141_DocumentAcknowledgement', '9.0.23');
     END IF;
 END $EF$;
 
@@ -4381,7 +4381,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260726205501_NcEventType') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260726205501_NcEventType', '9.0.21');
+    VALUES ('20260726205501_NcEventType', '9.0.23');
     END IF;
 END $EF$;
 
@@ -4417,7 +4417,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260726211332_ChangePostImplementationReview') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260726211332_ChangePostImplementationReview', '9.0.21');
+    VALUES ('20260726211332_ChangePostImplementationReview', '9.0.23');
     END IF;
 END $EF$;
 
@@ -4483,7 +4483,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260726213412_UserAccessReview') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260726213412_UserAccessReview', '9.0.21');
+    VALUES ('20260726213412_UserAccessReview', '9.0.23');
     END IF;
 END $EF$;
 
@@ -4551,7 +4551,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260726214512_DocumentControlledCopy') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260726214512_DocumentControlledCopy', '9.0.21');
+    VALUES ('20260726214512_DocumentControlledCopy', '9.0.23');
     END IF;
 END $EF$;
 
@@ -4608,7 +4608,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260727211942_Phase1OutboxResilienceAndConcurrency') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260727211942_Phase1OutboxResilienceAndConcurrency', '9.0.21');
+    VALUES ('20260727211942_Phase1OutboxResilienceAndConcurrency', '9.0.23');
     END IF;
 END $EF$;
 
@@ -4623,7 +4623,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260727215019_Phase2OutboxTraceParent') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260727215019_Phase2OutboxTraceParent', '9.0.21');
+    VALUES ('20260727215019_Phase2OutboxTraceParent', '9.0.23');
     END IF;
 END $EF$;
 
@@ -4660,7 +4660,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260727223029_Phase4IdempotencyRecords') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260727223029_Phase4IdempotencyRecords', '9.0.21');
+    VALUES ('20260727223029_Phase4IdempotencyRecords', '9.0.23');
     END IF;
 END $EF$;
 
@@ -4727,7 +4727,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260728073229_Phase5CheckConstraints') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260728073229_Phase5CheckConstraints', '9.0.21');
+    VALUES ('20260728073229_Phase5CheckConstraints', '9.0.23');
     END IF;
 END $EF$;
 
@@ -4773,7 +4773,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260728130923_Phase7RefreshSessions') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260728130923_Phase7RefreshSessions', '9.0.21');
+    VALUES ('20260728130923_Phase7RefreshSessions', '9.0.23');
     END IF;
 END $EF$;
 
@@ -4886,7 +4886,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260730112800_RolePrivilegeModule') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260730112800_RolePrivilegeModule', '9.0.21');
+    VALUES ('20260730112800_RolePrivilegeModule', '9.0.23');
     END IF;
 END $EF$;
 
@@ -5321,7 +5321,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260731180344_Hardening1_TypesAndNames') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260731180344_Hardening1_TypesAndNames', '9.0.21');
+    VALUES ('20260731180344_Hardening1_TypesAndNames', '9.0.23');
     END IF;
 END $EF$;
 
@@ -5360,7 +5360,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260731181845_Hardening2_RlsGapClosure') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260731181845_Hardening2_RlsGapClosure', '9.0.21');
+    VALUES ('20260731181845_Hardening2_RlsGapClosure', '9.0.23');
     END IF;
 END $EF$;
 
@@ -5516,7 +5516,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260731191212_Hardening3_CheckDomains') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260731191212_Hardening3_CheckDomains', '9.0.21');
+    VALUES ('20260731191212_Hardening3_CheckDomains', '9.0.23');
     END IF;
 END $EF$;
 
@@ -6210,7 +6210,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260731201114_Hardening4_ChildTenancy') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260731201114_Hardening4_ChildTenancy', '9.0.21');
+    VALUES ('20260731201114_Hardening4_ChildTenancy', '9.0.23');
     END IF;
 END $EF$;
 
@@ -8234,7 +8234,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260731210953_Hardening5_CompositeKeys') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260731210953_Hardening5_CompositeKeys', '9.0.21');
+    VALUES ('20260731210953_Hardening5_CompositeKeys', '9.0.23');
     END IF;
 END $EF$;
 
@@ -8263,7 +8263,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260731223800_Hardening6_DeferrableTenantFks') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260731223800_Hardening6_DeferrableTenantFks', '9.0.21');
+    VALUES ('20260731223800_Hardening6_DeferrableTenantFks', '9.0.23');
     END IF;
 END $EF$;
 
@@ -8383,7 +8383,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260801131521_QualityHealthProfile') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260801131521_QualityHealthProfile', '9.0.21');
+    VALUES ('20260801131521_QualityHealthProfile', '9.0.23');
     END IF;
 END $EF$;
 
@@ -8441,7 +8441,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260801183201_ReviewAgendaLinkParticipants') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260801183201_ReviewAgendaLinkParticipants', '9.0.21');
+    VALUES ('20260801183201_ReviewAgendaLinkParticipants', '9.0.23');
     END IF;
 END $EF$;
 
@@ -8456,7 +8456,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260801194628_MaintenanceCertificate') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260801194628_MaintenanceCertificate', '9.0.21');
+    VALUES ('20260801194628_MaintenanceCertificate', '9.0.23');
     END IF;
 END $EF$;
 
@@ -8471,7 +8471,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260808073533_AddNcReopenReason') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260808073533_AddNcReopenReason', '9.0.21');
+    VALUES ('20260808073533_AddNcReopenReason', '9.0.23');
     END IF;
 END $EF$;
 
@@ -8533,7 +8533,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260808152142_AddTenantMailSettings') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260808152142_AddTenantMailSettings', '9.0.21');
+    VALUES ('20260808152142_AddTenantMailSettings', '9.0.23');
     END IF;
 END $EF$;
 
@@ -8718,7 +8718,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260825085434_AddIncidentModule') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260825085434_AddIncidentModule', '9.0.21');
+    VALUES ('20260825085434_AddIncidentModule', '9.0.23');
     END IF;
 END $EF$;
 
@@ -8743,7 +8743,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260825110722_IncidentCapaConvergence') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260825110722_IncidentCapaConvergence', '9.0.21');
+    VALUES ('20260825110722_IncidentCapaConvergence', '9.0.23');
     END IF;
 END $EF$;
 
@@ -8877,7 +8877,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260825121213_AddQualityIndicators') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260825121213_AddQualityIndicators', '9.0.21');
+    VALUES ('20260825121213_AddQualityIndicators', '9.0.23');
     END IF;
 END $EF$;
 
@@ -8944,7 +8944,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260825141218_DocumentReadAndUnderstand') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260825141218_DocumentReadAndUnderstand', '9.0.21');
+    VALUES ('20260825141218_DocumentReadAndUnderstand', '9.0.23');
     END IF;
 END $EF$;
 
@@ -9113,7 +9113,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260825163629_AddAccreditationEngine') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260825163629_AddAccreditationEngine', '9.0.21');
+    VALUES ('20260825163629_AddAccreditationEngine', '9.0.23');
     END IF;
 END $EF$;
 
@@ -9222,7 +9222,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260825165947_AddAuditProgram') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260825165947_AddAuditProgram', '9.0.21');
+    VALUES ('20260825165947_AddAuditProgram', '9.0.23');
     END IF;
 END $EF$;
 
@@ -9349,7 +9349,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260825172624_AddFmeaStudy') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260825172624_AddFmeaStudy', '9.0.21');
+    VALUES ('20260825172624_AddFmeaStudy', '9.0.23');
     END IF;
 END $EF$;
 
@@ -9625,7 +9625,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260825174944_AddCommittees') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260825174944_AddCommittees', '9.0.21');
+    VALUES ('20260825174944_AddCommittees', '9.0.23');
     END IF;
 END $EF$;
 
@@ -9804,7 +9804,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260825181300_AddSatisfactionSurveys') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260825181300_AddSatisfactionSurveys', '9.0.21');
+    VALUES ('20260825181300_AddSatisfactionSurveys', '9.0.23');
     END IF;
 END $EF$;
 
@@ -9987,7 +9987,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260825223639_AddIntegrationHub') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260825223639_AddIntegrationHub', '9.0.21');
+    VALUES ('20260825223639_AddIntegrationHub', '9.0.23');
     END IF;
 END $EF$;
 
@@ -10087,7 +10087,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260825232736_AddPatientSafety') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260825232736_AddPatientSafety', '9.0.21');
+    VALUES ('20260825232736_AddPatientSafety', '9.0.23');
     END IF;
 END $EF$;
 
@@ -10229,7 +10229,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260826161611_AddInfectionControl') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260826161611_AddInfectionControl', '9.0.21');
+    VALUES ('20260826161611_AddInfectionControl', '9.0.23');
     END IF;
 END $EF$;
 
@@ -10414,7 +10414,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260826171401_AddTrainingManagement') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260826171401_AddTrainingManagement', '9.0.21');
+    VALUES ('20260826171401_AddTrainingManagement', '9.0.23');
     END IF;
 END $EF$;
 
@@ -10580,7 +10580,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260826173836_AddMortalityReview') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260826173836_AddMortalityReview', '9.0.21');
+    VALUES ('20260826173836_AddMortalityReview', '9.0.23');
     END IF;
 END $EF$;
 
@@ -10749,7 +10749,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260826191030_AddCredentialing') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260826191030_AddCredentialing', '9.0.21');
+    VALUES ('20260826191030_AddCredentialing', '9.0.23');
     END IF;
 END $EF$;
 
@@ -10952,7 +10952,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260826203856_AddEnvironmentOfCare') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260826203856_AddEnvironmentOfCare', '9.0.21');
+    VALUES ('20260826203856_AddEnvironmentOfCare', '9.0.23');
     END IF;
 END $EF$;
 
@@ -11016,7 +11016,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260826210742_ChangeControlEmergencyPathway') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260826210742_ChangeControlEmergencyPathway', '9.0.21');
+    VALUES ('20260826210742_ChangeControlEmergencyPathway', '9.0.23');
     END IF;
 END $EF$;
 
@@ -11128,7 +11128,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260826213343_EquipmentDowntimeAndSafetyNotices') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260826213343_EquipmentDowntimeAndSafetyNotices', '9.0.21');
+    VALUES ('20260826213343_EquipmentDowntimeAndSafetyNotices', '9.0.23');
     END IF;
 END $EF$;
 
@@ -11248,7 +11248,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260826215744_SupplierContractsAndCars') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260826215744_SupplierContractsAndCars', '9.0.21');
+    VALUES ('20260826215744_SupplierContractsAndCars', '9.0.23');
     END IF;
 END $EF$;
 
@@ -11320,7 +11320,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260828213425_HqmsFrozenRecordImmutability') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260828213425_HqmsFrozenRecordImmutability', '9.0.21');
+    VALUES ('20260828213425_HqmsFrozenRecordImmutability', '9.0.23');
     END IF;
 END $EF$;
 
@@ -11363,7 +11363,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260828214735_PinTruncatedForeignKeyNames') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260828214735_PinTruncatedForeignKeyNames', '9.0.21');
+    VALUES ('20260828214735_PinTruncatedForeignKeyNames', '9.0.23');
     END IF;
 END $EF$;
 
@@ -11469,7 +11469,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260828215534_PinUniqueIndexNames') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260828215534_PinUniqueIndexNames', '9.0.21');
+    VALUES ('20260828215534_PinUniqueIndexNames', '9.0.23');
     END IF;
 END $EF$;
 
@@ -11725,7 +11725,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260828220752_HqmsColumnHardening') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260828220752_HqmsColumnHardening', '9.0.21');
+    VALUES ('20260828220752_HqmsColumnHardening', '9.0.23');
     END IF;
 END $EF$;
 
@@ -11836,7 +11836,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260828221537_HqmsCrossAggregateForeignKeys') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260828221537_HqmsCrossAggregateForeignKeys', '9.0.21');
+    VALUES ('20260828221537_HqmsCrossAggregateForeignKeys', '9.0.23');
     END IF;
 END $EF$;
 
@@ -11872,7 +11872,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260828223206_CommitteeIntegrityIndexes') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260828223206_CommitteeIntegrityIndexes', '9.0.21');
+    VALUES ('20260828223206_CommitteeIntegrityIndexes', '9.0.23');
     END IF;
 END $EF$;
 
@@ -11939,7 +11939,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260828230427_HaiComplicationRejectTransition') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260828230427_HaiComplicationRejectTransition', '9.0.21');
+    VALUES ('20260828230427_HaiComplicationRejectTransition', '9.0.23');
     END IF;
 END $EF$;
 
@@ -11954,7 +11954,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260828233108_LicenceAddedByForPsvSod') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260828233108_LicenceAddedByForPsvSod', '9.0.21');
+    VALUES ('20260828233108_LicenceAddedByForPsvSod', '9.0.23');
     END IF;
 END $EF$;
 
@@ -11969,7 +11969,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260828234329_SessionPassMarkSnapshot') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260828234329_SessionPassMarkSnapshot', '9.0.21');
+    VALUES ('20260828234329_SessionPassMarkSnapshot', '9.0.23');
     END IF;
 END $EF$;
 
@@ -11987,7 +11987,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20260829220248_AddEnvironmentOfCareNcSource') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20260829220248_AddEnvironmentOfCareNcSource', '9.0.21');
+    VALUES ('20260829220248_AddEnvironmentOfCareNcSource', '9.0.23');
     END IF;
 END $EF$;
 
@@ -12216,7 +12216,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261016090659_PrecisionEp05Ep15Gaps') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20261016090659_PrecisionEp05Ep15Gaps', '9.0.21');
+    VALUES ('20261016090659_PrecisionEp05Ep15Gaps', '9.0.23');
     END IF;
 END $EF$;
 
@@ -12320,7 +12320,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261016211656_PrecisionReproducibility') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20261016211656_PrecisionReproducibility', '9.0.21');
+    VALUES ('20261016211656_PrecisionReproducibility', '9.0.23');
     END IF;
 END $EF$;
 
@@ -12355,7 +12355,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205090042_AddMenuView') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20261205090042_AddMenuView', '9.0.21');
+    VALUES ('20261205090042_AddMenuView', '9.0.23');
     END IF;
 END $EF$;
 
@@ -12396,7 +12396,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205150915_AddTenantNavigation') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20261205150915_AddTenantNavigation', '9.0.21');
+    VALUES ('20261205150915_AddTenantNavigation', '9.0.23');
     END IF;
 END $EF$;
 
@@ -12432,7 +12432,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205153016_AddClientMenuCustomization') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20261205153016_AddClientMenuCustomization', '9.0.21');
+    VALUES ('20261205153016_AddClientMenuCustomization', '9.0.23');
     END IF;
 END $EF$;
 
@@ -12587,7 +12587,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205213532_AddRegisterEngine') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20261205213532_AddRegisterEngine', '9.0.21');
+    VALUES ('20261205213532_AddRegisterEngine', '9.0.23');
     END IF;
 END $EF$;
 
@@ -12669,7 +12669,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205223413_AddRegisterEvidenceAndNcLink') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20261205223413_AddRegisterEvidenceAndNcLink', '9.0.21');
+    VALUES ('20261205223413_AddRegisterEvidenceAndNcLink', '9.0.23');
     END IF;
 END $EF$;
 
@@ -12744,7 +12744,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261205223511_GrantRegisterPermissions') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20261205223511_GrantRegisterPermissions', '9.0.21');
+    VALUES ('20261205223511_GrantRegisterPermissions', '9.0.23');
     END IF;
 END $EF$;
 
@@ -12799,7 +12799,202 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261206063633_AddRegisterSourceLink') THEN
     INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
-    VALUES ('20261206063633_AddRegisterSourceLink', '9.0.21');
+    VALUES ('20261206063633_AddRegisterSourceLink', '9.0.23');
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261206094553_AddObservationAudits') THEN
+    CREATE TABLE qams.observation_audit (
+        id uuid NOT NULL,
+        tenant_id uuid NOT NULL,
+        branch_id uuid,
+        department_id uuid,
+        audit_ref character varying(30) NOT NULL,
+        tool_code character varying(50) NOT NULL,
+        unit character varying(100) NOT NULL,
+        observed_on date NOT NULL,
+        observer_user_id uuid NOT NULL,
+        notes text,
+        opportunities integer NOT NULL,
+        compliant integer NOT NULL,
+        status character varying(20) NOT NULL,
+        void_reason text,
+        voided_by uuid,
+        voided_at_utc timestamp with time zone,
+        created_at_utc timestamp with time zone NOT NULL,
+        created_by text,
+        created_by_user_id uuid,
+        modified_at_utc timestamp with time zone,
+        modified_by text,
+        CONSTRAINT pk_observation_audit PRIMARY KEY (tenant_id, id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261206094553_AddObservationAudits') THEN
+    CREATE TABLE qams.observation_line (
+        id uuid NOT NULL,
+        tenant_id uuid NOT NULL,
+        criterion_key character varying(50) NOT NULL,
+        opportunities integer NOT NULL,
+        compliant integer NOT NULL,
+        observation_audit_id uuid NOT NULL,
+        CONSTRAINT pk_observation_line PRIMARY KEY (tenant_id, id),
+        CONSTRAINT fk_observation_line_audit FOREIGN KEY (tenant_id, observation_audit_id) REFERENCES qams.observation_audit (tenant_id, id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261206094553_AddObservationAudits') THEN
+    CREATE INDEX ix_observation_audit_tenant_id_tool_code_observed_on ON qams.observation_audit (tenant_id, tool_code, observed_on);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261206094553_AddObservationAudits') THEN
+    CREATE UNIQUE INDEX ux_observation_audit_tenant_id_audit_ref ON qams.observation_audit (tenant_id, audit_ref);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261206094553_AddObservationAudits') THEN
+    CREATE UNIQUE INDEX ux_observation_line_tenant_audit_criterion ON qams.observation_line (tenant_id, observation_audit_id, criterion_key);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261206094553_AddObservationAudits') THEN
+    ALTER TABLE qams.observation_audit ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE qams.observation_audit FORCE ROW LEVEL SECURITY;
+    DROP POLICY IF EXISTS tenant_isolation ON qams.observation_audit;
+    CREATE POLICY tenant_isolation ON qams.observation_audit
+      FOR ALL
+      USING (tenant_id = NULLIF(current_setting('app.current_tenant', true), '')::uuid
+             OR current_setting('app.bypass_rls', true) = 'on')
+      WITH CHECK (tenant_id = NULLIF(current_setting('app.current_tenant', true), '')::uuid
+             OR current_setting('app.bypass_rls', true) = 'on');
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261206094553_AddObservationAudits') THEN
+    ALTER TABLE qams.observation_line ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE qams.observation_line FORCE ROW LEVEL SECURITY;
+    DROP POLICY IF EXISTS tenant_isolation ON qams.observation_line;
+    CREATE POLICY tenant_isolation ON qams.observation_line
+      FOR ALL
+      USING (tenant_id = NULLIF(current_setting('app.current_tenant', true), '')::uuid
+             OR current_setting('app.bypass_rls', true) = 'on')
+      WITH CHECK (tenant_id = NULLIF(current_setting('app.current_tenant', true), '')::uuid
+             OR current_setting('app.bypass_rls', true) = 'on');
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261206094553_AddObservationAudits') THEN
+    ALTER TABLE qams.observation_audit ADD CONSTRAINT ck_observation_audit_status_domain
+      CHECK (status IN ('Recorded','Voided')) NOT VALID;
+    ALTER TABLE qams.observation_audit VALIDATE CONSTRAINT ck_observation_audit_status_domain;
+    ALTER TABLE qams.observation_audit ADD CONSTRAINT ck_observation_audit_counts
+      CHECK (opportunities > 0 AND compliant BETWEEN 0 AND opportunities) NOT VALID;
+    ALTER TABLE qams.observation_audit VALIDATE CONSTRAINT ck_observation_audit_counts;
+    ALTER TABLE qams.observation_line ADD CONSTRAINT ck_observation_line_counts
+      CHECK (opportunities > 0 AND compliant BETWEEN 0 AND opportunities) NOT VALID;
+    ALTER TABLE qams.observation_line VALIDATE CONSTRAINT ck_observation_line_counts;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261206094553_AddObservationAudits') THEN
+    INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+    VALUES ('20261206094553_AddObservationAudits', '9.0.23');
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261206094640_GrantObservationAuditPermissions') THEN
+    SET LOCAL app.bypass_rls = 'on';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261206094640_GrantObservationAuditPermissions') THEN
+    INSERT INTO qams.role_permission (tenant_id, role_id, permission_key)
+    SELECT r.tenant_id, r.id, k.permission_key
+    FROM qams.role r
+    CROSS JOIN (VALUES ('observation-audits.view'), ('observation-audits.create'), ('observation-audits.void')) AS k(permission_key)
+    WHERE r.is_system AND r.normalized_name = 'TENANT ADMINISTRATOR'
+    ON CONFLICT DO NOTHING;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261206094640_GrantObservationAuditPermissions') THEN
+    INSERT INTO qams.role_permission (tenant_id, role_id, permission_key)
+    SELECT r.tenant_id, r.id, k.permission_key
+    FROM qams.role r
+    CROSS JOIN (VALUES ('observation-audits.view'), ('observation-audits.create'), ('observation-audits.void')) AS k(permission_key)
+    WHERE r.is_system AND r.normalized_name = 'QUALITY MANAGER'
+    ON CONFLICT DO NOTHING;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261206094640_GrantObservationAuditPermissions') THEN
+    INSERT INTO qams.role_permission (tenant_id, role_id, permission_key)
+    SELECT r.tenant_id, r.id, k.permission_key
+    FROM qams.role r
+    CROSS JOIN (VALUES ('observation-audits.view'), ('observation-audits.create')) AS k(permission_key)
+    WHERE r.is_system AND r.normalized_name = 'DEPARTMENT HEAD'
+    ON CONFLICT DO NOTHING;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261206094640_GrantObservationAuditPermissions') THEN
+    INSERT INTO qams.role_permission (tenant_id, role_id, permission_key)
+    SELECT r.tenant_id, r.id, k.permission_key
+    FROM qams.role r
+    CROSS JOIN (VALUES ('observation-audits.view'), ('observation-audits.create')) AS k(permission_key)
+    WHERE r.is_system AND r.normalized_name = 'ANALYST'
+    ON CONFLICT DO NOTHING;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261206094640_GrantObservationAuditPermissions') THEN
+    INSERT INTO qams.role_permission (tenant_id, role_id, permission_key)
+    SELECT r.tenant_id, r.id, k.permission_key
+    FROM qams.role r
+    CROSS JOIN (VALUES ('observation-audits.view')) AS k(permission_key)
+    WHERE r.is_system AND r.normalized_name = 'EXTERNAL AUDITOR'
+    ON CONFLICT DO NOTHING;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261206094640_GrantObservationAuditPermissions') THEN
+    INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+    VALUES ('20261206094640_GrantObservationAuditPermissions', '9.0.23');
     END IF;
 END $EF$;
 COMMIT;

@@ -275,6 +275,16 @@ public sealed class QualityIndicator : AggregateRoot, ITenantScoped
         _ => date,
     };
 
+    /// <summary>The first day of the period after the one that starts on <paramref name="periodStart"/>.</summary>
+    public DateOnly NextPeriod(DateOnly periodStart) => Frequency switch
+    {
+        IndicatorFrequency.Weekly => periodStart.AddDays(7),
+        IndicatorFrequency.Monthly => periodStart.AddMonths(1),
+        IndicatorFrequency.Quarterly => periodStart.AddMonths(3),
+        IndicatorFrequency.Annually => periodStart.AddYears(1),
+        _ => periodStart.AddDays(1),
+    };
+
     /// <summary>Retires the indicator; history is kept but no new measurements are accepted.</summary>
     public void Retire()
     {

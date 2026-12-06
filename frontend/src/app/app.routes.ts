@@ -108,6 +108,10 @@ export const routes: Routes = [
             ],
           },
           {
+            path: 'observation-audits',
+            loadComponent: () => import('./features/observation-audits/observation-audits.component').then((m) => m.ObservationAuditsComponent),
+          },
+          {
             path: 'mortality-review',
             loadComponent: () => import('./features/mortality-review/mortality-review-list.component').then((m) => m.MortalityReviewListComponent),
             children: [

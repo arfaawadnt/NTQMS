@@ -18,6 +18,7 @@ public sealed class PermissionCatalogGroupingTests
     [
         PermissionCatalog.PatientSafety,
         PermissionCatalog.InfectionControl,
+        PermissionCatalog.ObservationAudits,
         PermissionCatalog.MortalityReview,
         PermissionCatalog.Credentialing,
         PermissionCatalog.EnvironmentOfCare,

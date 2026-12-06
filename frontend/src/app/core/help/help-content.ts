@@ -385,6 +385,31 @@ export const HELP_TOPICS: HelpTopic[] = [
     ],
   },
   {
+    route: '/observation-audits', titleKey: 'nav.observationAudits', groupKey: 'nav.groupClinical', icon: 'observationAudits',
+    summary: L(
+      'Observation audits measure how often a practice is followed: hand hygiene, patient identification, infection-control practice, high-alert medication storage and informed consent. An observer counts, per criterion, how many times it applied (opportunities) and how many times it was met (compliant). Compliance is compliant ÷ opportunities, shown by unit and month. No patient or member of staff is named.',
+      'تقيس تدقيقات الملاحظة مدى الالتزام بممارسة معينة: نظافة الأيدي، التعريف بالمريض، ممارسات مكافحة العدوى، تخزين الأدوية عالية الخطورة، والموافقة المستنيرة. يحصي القائم بالملاحظة لكل معيار عدد المرات التي انطبق فيها (الفرص) وعدد مرات الالتزام به. نسبة الالتزام هي الملتزم بها ÷ الفرص، وتُعرض حسب الوحدة والشهر. لا يُذكر اسم أي مريض أو موظف.',
+      'Les audits par observation mesurent le respect d’une pratique : hygiène des mains, identification du patient, pratiques de prévention des infections, stockage des médicaments à haut risque et consentement éclairé. L’observateur compte, par critère, le nombre de fois où il s’appliquait (opportunités) et où il a été respecté (conformes). La conformité est conformes ÷ opportunités, par unité et par mois. Aucun patient ni membre du personnel n’est nommé.'),
+    steps: [
+      S(L('Recorded', 'مسجَّل', 'Enregistré'), L('The audit counts in every figure from the moment it is saved.', 'يدخل التدقيق في كل الأرقام فور حفظه.', 'L’audit compte dans tous les chiffres dès son enregistrement.')),
+      S(L('Voided', 'ملغى', 'Annulé'), L('A wrong audit is voided with a reason; it stays on the trail and leaves the figures.', 'يُلغى التدقيق الخاطئ مع ذكر السبب؛ يبقى في السجل ويُستبعد من الأرقام.', 'Un audit erroné est annulé avec un motif ; il reste dans l’historique et sort des chiffres.')),
+    ],
+    usage: [
+      L('Choose the tool at the top, then “Record audit”: enter the unit, the date, and for each criterion the opportunities and the compliant count. Leave zero where a criterion was not observed.',
+        'اختر الأداة من الأعلى ثم «تسجيل تدقيق»: أدخل الوحدة والتاريخ، ولكل معيار عدد الفرص وعدد الملتزم بها. اترك صفرًا للمعيار الذي لم يُلاحَظ.',
+        'Choisissez l’outil en haut, puis « Enregistrer un audit » : saisissez l’unité, la date et, pour chaque critère, les opportunités et les conformes. Laissez zéro pour un critère non observé.'),
+      L('Write a unit the same way every time — pick it from the suggestions — because figures are grouped by the unit’s name.',
+        'اكتب اسم الوحدة بالطريقة نفسها في كل مرة — اختره من المقترحات — لأن الأرقام تُجمَّع حسب اسم الوحدة.',
+        'Écrivez l’unité toujours de la même façon — choisissez-la dans les suggestions — car les chiffres sont regroupés par nom d’unité.'),
+      L('An audit is not edited. If it is wrong, open it, void it with a reason and record it again.',
+        'لا يُعدَّل التدقيق. إذا كان خاطئًا فافتحه وألغِه مع ذكر السبب ثم سجّله من جديد.',
+        'Un audit ne se modifie pas. S’il est erroné, ouvrez-le, annulez-le avec un motif et enregistrez-le de nouveau.'),
+      L('“Send to indicator” records the period’s compliant and opportunities as a measurement on a quality indicator, so nobody retypes the number. Each indicator period takes one measurement.',
+        '«إرسال إلى مؤشر» يسجّل الملتزم بها والفرص للفترة كقياس على مؤشر جودة، فلا يعيد أحد كتابة الرقم. كل فترة للمؤشر تقبل قياسًا واحدًا.',
+        '« Envoyer à un indicateur » enregistre les conformes et les opportunités de la période comme mesure d’un indicateur qualité, sans ressaisie. Chaque période d’indicateur reçoit une seule mesure.'),
+    ],
+  },
+  {
     route: '/mortality-review', titleKey: 'nav.mortalityReview', groupKey: 'nav.groupClinical', icon: 'mortalityReview',
     summary: L(
       'Mortality & morbidity peer review: deaths are classified (expected / unexpected / potentially-preventable / preventable); any non-expected death needs an independent second review by a different reviewer and committee discussion before closure. A complication register captures morbidity such as returns to theatre and unplanned ICU admissions. The mortality rate is per 1,000 patient-days from the ADT denominator.',

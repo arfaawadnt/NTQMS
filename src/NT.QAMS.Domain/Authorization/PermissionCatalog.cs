@@ -92,6 +92,7 @@ public static class PermissionCatalog
     public const string Indicators = "indicators";
     public const string PatientSafety = "patient-safety";
     public const string InfectionControl = "infection-control";
+    public const string ObservationAudits = "observation-audits";
     public const string MortalityReview = "mortality-review";
     public const string Standards = "standards";
     public const string Complaints = "complaints";
@@ -163,6 +164,9 @@ public static class PermissionCatalog
         new(Indicators, GroupQuality, "perm.mod.indicators", FullRecordLifecycle),
         new(PatientSafety, GroupClinical, "perm.mod.patientSafety", FullRecordLifecycle),
         new(InfectionControl, GroupClinical, "perm.mod.infectionControl", FullRecordLifecycle),
+        // An observation audit is recorded and, if wrong, voided — never edited or approved.
+        new(ObservationAudits, GroupClinical, "perm.mod.observationAudits",
+            [PermissionAction.View, PermissionAction.Create, PermissionAction.Void]),
         new(MortalityReview, GroupClinical, "perm.mod.mortalityReview", FullRecordLifecycle),
         new(Complaints, GroupQuality, "perm.mod.complaints", FullRecordLifecycle),
         new(Feedback, GroupQuality, "perm.mod.feedback", FullRecordLifecycle),

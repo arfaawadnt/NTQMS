@@ -43,7 +43,7 @@ public static class SystemMenuViewCatalog
 
     /// <summary>Clinical-governance pages a laboratory-only view does not offer.</summary>
     private static readonly string[] HospitalOnly =
-        ["incidents", "patient-safety", "infection-control", "mortality-review", "credentialing"];
+        ["incidents", "patient-safety", "infection-control", "observation-audits", "mortality-review", "credentialing"];
 
     /// <summary>Registers the GAHAR handbook has no requirement for.</summary>
     private static readonly string[] GaharLeavesOut =
@@ -85,7 +85,7 @@ public static class SystemMenuViewCatalog
                 ["eoc", "monitoring", "equipment", "reg-hazardous-materials", "reg-waste-management",
                     "reg-continuity-plans"],
                 renamed: ["monitoring", "equipment"]),
-            Module(Gahar, "ipc", ["infection-control"]),
+            Module(Gahar, "ipc", ["infection-control", "observation-audits"]),
             Module(Gahar, "ogm",
                 ["quality-policy", "quality-objectives", "committees", "management-reviews", "suppliers",
                     "reg-purchase-quality-reviews", "reg-referral-laboratories", "reg-budget-reviews", "org-context",
