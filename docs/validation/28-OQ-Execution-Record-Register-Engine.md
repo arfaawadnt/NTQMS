@@ -2,7 +2,7 @@
 
 | Field | Value |
 | ----- | ----- |
-| Document ID | OQR-NTQMS-028 (rev 1 — 2026-12-06; rev 1 adds §7 for URS-171…175) |
+| Document ID | OQR-NTQMS-028 (rev 2 — 2026-12-06; rev 1 adds §7 for URS-171…175; rev 2 adds §8 for URS-176…177) |
 | Protocol | REVAL-NTQMS-005 (doc 27), Parts B and C |
 | Build | branch `feature/menu-views`, commits `c05968a` and `8fcf2a8` (= `origin/dev`). The suite run in §1 was executed on the working tree that became `8fcf2a8`, immediately before it was committed; nothing changed in between. The live API run in §3 was executed on the tree that became `c05968a`. |
 | Environment | Engineering workstation (Windows Server 2022). **Throwaway** PostgreSQL 17.2 at `127.0.0.1:55432` (data directory `E:\pg-verify`), non-superuser owner, full migration chain applied from empty to fresh databases for each run. API run from source on `127.0.0.1:5099`; SPA dev server on `localhost:4311` proxied to that API; Chromium-based browser pane at 1024 × 768. The production database and instance and the test instance (`:5080`) on the same host were **not touched**. Every throwaway database was dropped and the servers stopped after the runs. |
@@ -169,6 +169,63 @@ Console: no new script errors; the entries present were from the earlier session
 registers' forms beyond the two used above; the framework views with the new registers in them
 (evidenced by `RegisterPageParityTests` only).
 
+## 8. Rev 2 — follow-up registers raised against their source (2026-12-06)
+
+Build: the working tree that became commit `58ce86c`, run before the commit. Same throwaway
+PostgreSQL 17.2; fresh databases per run; all dropped and the servers stopped afterwards.
+
+| Suite | Result (observed) |
+| ----- | ----------------- |
+| Domain unit | 583 passed, 0 failed (+4 `RegisterSourceTests`) |
+| Application unit | 206 passed, 0 failed (+9 `RegisterSourceLinkTests`) |
+| Architecture | 222 passed, 0 failed (one approved read-guard entry added for `CreateRegisterRecordHandler`) |
+| Integration (real PostgreSQL) | 37 passed, 8 skipped, 0 failed |
+| WebApi functional | 118 passed, **1 failed** — the same environmental `StartupSeedingResilienceTests` (D-1). +1 `RegisterEndpointTests`. The approved API snapshot gained 4 lines (2 routes × versioned alias), reviewed. |
+| Frontend unit (Karma) | 182 of 182 SUCCESS (+6) |
+| Frontend production build | Clean (the same pre-existing NG8113 warning) |
+
+**IQ-39 (catalogue, throwaway PG).** Migrations applied from empty; down to
+`GrantRegisterPermissions` removed the three columns; up restored them. Observed: `source_id uuid`,
+`source_kind varchar(30)`, `source_ref varchar(300)`, all nullable; both CHECK constraints
+validated; `ix_register_record_tenant_source` on `(tenant_id, source_kind, source_id)`;
+identifiers over 62 characters 0; RLS parity violations 0. An update setting `source_ref` to null
+on a linked record was rejected by `ck_register_record_source_whole`; one setting `source_kind` to
+`Sample` by `ck_register_record_source_kind_domain`. `deploy/migrations.sql` regenerated.
+
+**Definition versions on upgrade (simulated).** A new database starts with 19 definitions, 4 with
+a source, all version 1. To stand in for a database of the previous release, the `source` key was
+removed from all 19 stored definitions and the old typed field put back on one of them; after the
+next start-up exactly four version-2 rows existed (alternative-assessments PtPlan,
+oot-impact-assessments Equipment, qc-exceptions QcRun, traceability-chains ReferenceStandard), 23
+rows in all for 19 registers; a second start-up added none.
+
+**OQ-REG-13 / 14 — live API.**
+
+| Step | Observed |
+| ---- | -------- |
+| Picker options, one source of each kind in the client | `EQP-2026-0001 — Analytical balance`; `Glucose · Analyser 2 · 2026-12-06 06:48 UTC · 1-3s,R-4s` (the in-control run of the same profile not offered); `PTP-2026-0001 (2026)`; `RS-2026-0001 — Glucose CRM` |
+| Create without a source / against a reference standard's id / with the old typed field | 422 `REG-049` / 422 `REG-051` / 422 `REG-020` |
+| Four valid records | `OOT-2026-0001` [Equipment], `QCX-2026-0001` [QcRun], `ALT-2026-0001` [PtPlan], `MTC-2026-0001` [ReferenceStandard], each reading back with its source label; the OOT number is 0001 after three refused attempts |
+| By-source lists | instrument → OOT-2026-0001 (Draft, Open); QC profile → QCX-2026-0001; PT plan → ALT-2026-0001; standard → MTC-2026-0001 |
+| Unknown kind / a profile given for equipment | 422 `REG-052` / 422 `REG-053` |
+| Edit sending another `sourceId` | 204; title changed, source unchanged |
+
+Server log: only the expected refusals.
+
+**OQ-REG-13 / 14 — browser (English, one check in Arabic).** Instrument page: the card
+"Out-of-Tolerance Impact Assessments" with "No records raised yet." and "Raise record". Raise
+record opened the New Record form with "EQP-2026-0001 — Analytical balance" chosen and no typed
+equipment field. After Create the record page showed "Equipment EQP-2026-0001 — Analytical balance"
+linking to the instrument; back on the instrument the card listed OOT-2026-0001, Draft, Open,
+linking to the record. QC profile page: "Raise exception" on the run with 1-3s,R-4s and none on
+the in-control run; it opened the QC Exceptions form with that run chosen. In Arabic the same form
+drew right-to-left with the labels "تشغيل ضبط الجودة" and "ابحث بالرقم أو الاسم". No new console errors.
+
+**Not executed for rev 2:** in the browser — the PT plan and reference standard pages, the QC
+profile card with a record in it, the picker search, a user without `registers.view` or without
+`registers.create` (Karma only), French; a retired instrument over HTTP (handler test only); an
+upgrade of a real pre-release database.
+
 ## 6. Deviations
 
 | # | Deviation | Disposition |
@@ -179,3 +236,5 @@ registers' forms beyond the two used above; the framework views with the new reg
 | D-4 | `RegisterRecordVoided` not observed in the audit trail. | Open — QA confirms in OQ-REG-05. |
 | D-5 | The `registers.*` grants for existing clients were not exercised. | Rev 1: exercised as a simulated upgrade (§7); still open for a real upgraded database — IQ-38 / OQ-REG-12. |
 | D-6 *(rev 1)* | The rev 1 suites were run on the working tree before commit `b8730f8`, not from a clean checkout. | Informational — the committed tree is the tree that was tested. |
+| D-7 *(rev 2)* | The rev 2 suites and dry runs were made on the working tree before commit `58ce86c`, not from a clean checkout. | Informational — the committed tree is the tree that was tested, except one help-text line added after the frontend build and Karma run (type-checked only). |
+| D-8 *(rev 2)* | Browser coverage of rev 2 is partial (see "Not executed for rev 2"). | Open — QA executes OQ-REG-13…14 on all four source pages. |
