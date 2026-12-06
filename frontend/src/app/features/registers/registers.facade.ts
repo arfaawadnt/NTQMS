@@ -4,7 +4,8 @@ import { Observable, firstValueFrom } from 'rxjs';
 import { FilesApiService } from '../../core/api/files-api.service';
 import { RegistersApiService } from '../../core/api/registers-api.service';
 import {
-  RegisterDefinition, RegisterRecordDetail, RegisterRecordListItem, RegisterSummary, SaveRegisterRecordRequest,
+  RegisterDefinition, RegisterRecordDetail, RegisterRecordListItem, RegisterSourceOption, RegisterSummary,
+  SaveRegisterRecordRequest,
 } from '../../core/models';
 
 /**
@@ -21,6 +22,7 @@ export class RegistersFacade {
   private readonly _definition = signal<RegisterDefinition | null>(null);
   private readonly _list = signal<RegisterRecordListItem[]>([]);
   private readonly _selected = signal<RegisterRecordDetail | null>(null);
+  private readonly _sources = signal<RegisterSourceOption[]>([]);
   private readonly _page = signal(1);
   private readonly _total = signal(0);
   private readonly _hasMore = signal(false);
@@ -31,6 +33,8 @@ export class RegistersFacade {
   readonly definition = this._definition.asReadonly();
   readonly list = this._list.asReadonly();
   readonly selected = this._selected.asReadonly();
+  /** What a new record of the open register can be raised against. */
+  readonly sources = this._sources.asReadonly();
   readonly total = this._total.asReadonly();
   readonly hasMore = this._hasMore.asReadonly();
   readonly loading = this._loading.asReadonly();
@@ -75,6 +79,12 @@ export class RegistersFacade {
       this._total.set(page.total);
       this._hasMore.set(page.hasMore);
     });
+  }
+
+  /** Loads the records a new record can be raised against, narrowed by a search term or to one id. */
+  async loadSources(code: string, search?: string, id?: string): Promise<void> {
+    this._sources.set([]);
+    await this.run(async () => this._sources.set(await firstValueFrom(this.api.sources(code, search, id))));
   }
 
   async loadRecord(id: string): Promise<void> {

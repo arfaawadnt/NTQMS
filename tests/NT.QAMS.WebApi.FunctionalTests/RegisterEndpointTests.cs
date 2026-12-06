@@ -294,4 +294,81 @@ public sealed class RegisterEndpointTests(QamsWebAppFactory factory)
             .Should().Be(0);
         (await admin.GetAsync($"/api/files/{fileId}")).StatusCode.Should().Be(HttpStatusCode.OK, "the stored file is kept");
     }
+
+    [Fact]
+    public async Task A_follow_up_record_is_raised_against_a_real_instrument_and_listed_on_its_page()
+    {
+        const string impacts = "/api/registers/oot-impact-assessments";
+        var (_, admin) = await ProvisionAsync();
+        var created = await admin.PostAsJsonAsync("/api/equipment", new
+        {
+            name = "Analytical balance", serialNumber = "SN-7781", location = (string?)null,
+            calibrationIntervalDays = 365, gracePeriodDays = 30, branchId = (Guid?)null, departmentId = (Guid?)null,
+        });
+        created.StatusCode.Should().Be(HttpStatusCode.Created);
+        var equipmentId = await IdOf(created);
+
+        object Impact(Guid? sourceId) => new
+        {
+            title = "Balance found out of tolerance",
+            values = new Dictionary<string, string?>
+            {
+                ["event-date"] = "2026-12-05",
+                ["failure"] = "Check weight outside limits",
+                ["results-affected"] = "Weighings since 1 December",
+                ["patient-impact"] = "possible",
+                ["action"] = "Withdrawn and recalibrated",
+            },
+            ownerUserId = (Guid?)null,
+            dueDate = (string?)null,
+            sourceId,
+        };
+
+        (await admin.GetFromJsonAsync<JsonElement>(impacts)).GetProperty("source").GetString().Should().Be("Equipment");
+        var options = await admin.GetFromJsonAsync<JsonElement>($"{impacts}/sources?search=balance");
+        options.GetArrayLength().Should().Be(1);
+        options[0].GetProperty("id").GetGuid().Should().Be(equipmentId);
+        var label = options[0].GetProperty("label").GetString()!;
+        label.Should().EndWith("— Analytical balance");
+
+        (await CodeOf(await admin.PostAsJsonAsync($"{impacts}/records", Impact(null)))).Should().Be("REG-049");
+        (await CodeOf(await admin.PostAsJsonAsync($"{impacts}/records", Impact(Guid.NewGuid())))).Should().Be("REG-051");
+        (await CodeOf(await admin.PostAsJsonAsync($"{Lots}/records", new
+        {
+            title = "Glucose lot L-2291",
+            values = new Dictionary<string, string?>
+            {
+                ["reagent"] = "Glucose reagent", ["lot-number"] = "L-2291", ["expiry-date"] = "2027-06-30",
+                ["received-date"] = "2026-12-01", ["verification"] = "lot-to-lot", ["result"] = "accepted",
+            },
+            ownerUserId = (Guid?)null,
+            dueDate = (string?)null,
+            sourceId = equipmentId,
+        }))).Should().Be("REG-050");
+
+        var id = await IdOf(await admin.PostAsJsonAsync($"{impacts}/records", Impact(equipmentId)));
+        var detail = await admin.GetFromJsonAsync<JsonElement>($"/api/register-records/{id}");
+        detail.GetProperty("recordRef").GetString().Should().StartWith("OOT-");
+        detail.GetProperty("sourceKind").GetString().Should().Be("Equipment");
+        detail.GetProperty("sourceId").GetGuid().Should().Be(equipmentId);
+        detail.GetProperty("sourceRef").GetString().Should().Be(label);
+
+        var linked = await admin.GetFromJsonAsync<JsonElement>(
+            $"/api/register-records/by-source?kind=Equipment&sourceId={equipmentId}");
+        linked.GetArrayLength().Should().Be(1);
+        linked[0].GetProperty("id").GetGuid().Should().Be(id);
+        linked[0].GetProperty("registerCode").GetString().Should().Be("oot-impact-assessments");
+
+        (await admin.GetFromJsonAsync<JsonElement>(
+            $"/api/register-records/by-source?kind=ReferenceStandard&sourceId={equipmentId}")).GetArrayLength().Should().Be(0);
+        (await CodeOf(await admin.GetAsync($"/api/register-records/by-source?kind=Sample&sourceId={equipmentId}")))
+            .Should().Be("REG-052");
+
+        // Another client finds neither the instrument nor the record raised against it.
+        var (_, other) = await ProvisionAsync();
+        (await other.GetFromJsonAsync<JsonElement>($"{impacts}/sources")).GetArrayLength().Should().Be(0);
+        (await CodeOf(await other.PostAsJsonAsync($"{impacts}/records", Impact(equipmentId)))).Should().Be("REG-051");
+        (await other.GetFromJsonAsync<JsonElement>(
+            $"/api/register-records/by-source?kind=Equipment&sourceId={equipmentId}")).GetArrayLength().Should().Be(0);
+    }
 }

@@ -16,8 +16,9 @@ public sealed record SystemRegister(string Code, RegisterSpec Spec);
 /// <para>
 /// Four registers record what follows a failure in another module — an
 /// out-of-tolerance instrument, a QC rule violation, an examination with no PT
-/// scheme, a measurand's traceability. They name the instrument, run or
-/// examination by reference text; they do not link to its record.
+/// scheme, a measurand's traceability. Each is raised against the record it
+/// follows from (<see cref="RegisterSpec.Source"/>): the instrument, the QC run,
+/// the year's PT plan, the reference standard.
 /// </para>
 /// <para>
 /// Three registers are confidential (appraisals, staffing, budget): see
@@ -320,7 +321,6 @@ public static class SystemRegisterCatalog
             T("Out-of-Tolerance Impact Assessments", "تقييمات أثر الخروج عن حدود السماح", "Évaluations d’impact hors tolérance"),
             "OOT", WhoAndIso,
             [
-                Text("equipment", "Equipment (name and number)", "الجهاز (الاسم والرقم)", "Équipement (nom et numéro)", required: true),
                 Date("event-date", "Date found out of tolerance", "تاريخ اكتشاف الخروج عن الحدود", "Date du constat hors tolérance", required: true),
                 LongText("failure", "What was found", "ما تم اكتشافه", "Constat", required: true),
                 Date("last-known-good", "Last date known to be in tolerance", "آخر تاريخ معروف ضمن الحدود", "Dernière date connue dans les tolérances"),
@@ -329,23 +329,21 @@ public static class SystemRegisterCatalog
                 LongText("action", "Action taken", "الإجراء المتخذ", "Action entreprise", required: true),
                 YesNo("users-notified", "Users of affected results notified", "تم إبلاغ مستخدمي النتائج المتأثرة", "Utilisateurs des résultats concernés informés"),
             ],
-            ReviewPipeline)),
+            ReviewPipeline,
+            Source: RegisterSourceKind.Equipment)),
 
         new(QcExceptions, new RegisterSpec(
             T("QC Exceptions", "استثناءات ضبط الجودة", "Exceptions de contrôle de qualité"),
             "QCX", AllFrameworks,
             [
-                Text("analyte", "Examination or analyte", "الفحص أو المُحلَّل", "Examen ou analyte", required: true),
-                Text("instrument", "Instrument", "الجهاز", "Instrument"),
-                Date("run-date", "Date of the QC run", "تاريخ تشغيل ضبط الجودة", "Date de la série de CQ", required: true),
-                Text("rule-violated", "Rule violated", "القاعدة المخالَفة", "Règle enfreinte", required: true),
                 YesNo("results-held", "Patient results held", "تم حجز نتائج المرضى", "Résultats des patients retenus", required: true),
                 Choice("patient-impact", "Impact on patient results", "الأثر على نتائج المرضى", "Impact sur les résultats des patients", required: true, PatientImpact),
                 LongText("root-cause", "Cause", "السبب", "Cause"),
                 LongText("corrective-action", "Corrective action", "الإجراء التصحيحي", "Action corrective", required: true),
                 Text("released-by", "Results released by", "أفرج عن النتائج", "Résultats libérés par"),
             ],
-            ReviewPipeline)),
+            ReviewPipeline,
+            Source: RegisterSourceKind.QcRun)),
 
         new(AlternativeAssessments, new RegisterSpec(
             T("Alternative Assessments", "التقييمات البديلة", "Évaluations alternatives"),
@@ -366,7 +364,8 @@ public static class SystemRegisterCatalog
                     ("not-acceptable", "Not acceptable", "غير مقبول", "Non acceptable")),
                 LongText("action", "Action taken", "الإجراء المتخذ", "Action entreprise"),
             ],
-            LogPipeline)),
+            LogPipeline,
+            Source: RegisterSourceKind.PtPlan)),
 
         new(TraceabilityChains, new RegisterSpec(
             T("Metrological Traceability", "السلسلة المترولوجية للإسناد", "Traçabilité métrologique"),
@@ -374,7 +373,6 @@ public static class SystemRegisterCatalog
             [
                 Text("measurand", "Measurand", "المقدار المقيس", "Mesurande", required: true),
                 Text("procedure", "Measurement procedure", "إجراء القياس", "Procédure de mesure", required: true),
-                Text("calibrator", "Calibrator", "المعايِر", "Étalon de travail", required: true),
                 Text("traceable-to", "Traceable to", "مُسنَد إلى", "Raccordé à", required: true),
                 Choice("level", "Highest level reached", "أعلى مستوى إسناد", "Niveau le plus élevé atteint", required: true,
                     ("si-units", "SI units", "وحدات النظام الدولي", "Unités SI"),
@@ -385,7 +383,8 @@ public static class SystemRegisterCatalog
                 Text("calibrator-uncertainty", "Uncertainty of the calibrator", "عدم يقين المعايِر", "Incertitude de l’étalon"),
                 Date("review-date", "Next review", "المراجعة القادمة", "Prochaine revue"),
             ],
-            ReviewPipeline)),
+            ReviewPipeline,
+            Source: RegisterSourceKind.ReferenceStandard)),
 
         new(PerformanceAppraisals, new RegisterSpec(
             T("Performance Appraisals", "تقييمات الأداء", "Évaluations de performance"),

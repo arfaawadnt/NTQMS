@@ -79,6 +79,10 @@ public class CommandHandlerScopeTests
             // each handler only reads the foreign record to confirm it exists for this client.
             ["AttachRegisterEvidenceHandler"] = ["Files"],
             ["LinkRegisterRecordNcHandler"] = ["Improvement"],
+            // A record of a register with a source is raised against an instrument, a QC run,
+            // a PT plan or a reference standard: the handler checks that record exists for
+            // this client and reads its label before it writes the RegisterRecord.
+            ["CreateRegisterRecordHandler"] = ["AnalyticalQuality", "Equipment"],
             ["RaiseNcFromRoundFindingHandler"] = ["Improvement"],
         };
 

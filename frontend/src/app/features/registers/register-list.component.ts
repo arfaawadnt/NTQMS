@@ -54,6 +54,16 @@ const MAX_TITLE = 300;
         <form class="drawer-form" [formGroup]="form" (ngSubmit)="create()">
           <label for="reg-title">{{ i18n.t('reg.recordTitle') }}</label>
           <input id="reg-title" formControlName="title" />
+          @if (facade.definition()?.source; as kind) {
+            <label for="reg-source">{{ i18n.t('reg.source.' + kind) }}</label>
+            <input (change)="searchSources($any($event.target).value)"
+                   [placeholder]="i18n.t('reg.sourceSearch')" [attr.aria-label]="i18n.t('reg.sourceSearch')" />
+            <select id="reg-source" formControlName="sourceId">
+              <option value="">{{ i18n.t('reg.sourceChoose') }}</option>
+              @for (o of facade.sources(); track o.id) { <option [value]="o.id">{{ o.label }}</option> }
+            </select>
+            @if (!facade.loading() && facade.sources().length === 0) { <p class="muted">{{ i18n.t('reg.sourceNone') }}</p> }
+          }
           <qams-register-fields [fields]="fields()" [group]="form.controls.values" />
           <div class="grid">
             <div>
@@ -129,6 +139,12 @@ export class RegisterListComponent implements OnInit, OnChanges {
   /** The register's code, from the route. */
   readonly code = input.required<string>();
 
+  /**
+   * From the query string: the record a new record is to be raised against. A
+   * source page links here with it, and the form opens with that source chosen.
+   */
+  readonly source = input<string>();
+
   readonly statuses = REGISTER_RECORD_STATUSES;
   readonly showForm = signal(false);
   readonly detailOpen = signal(false);
@@ -154,6 +170,7 @@ export class RegisterListComponent implements OnInit, OnChanges {
     title: ['', [Validators.required, Validators.maxLength(MAX_TITLE)]],
     ownerUserId: [''],
     dueDate: [''],
+    sourceId: [''],
     values: this.fb.nonNullable.record<string>({}),
   });
 
@@ -166,7 +183,7 @@ export class RegisterListComponent implements OnInit, OnChanges {
     this.statusFilter.set('');
     this.search.set('');
     this.showForm.set(false);
-    void this.reload();
+    void this.reload().then(() => this.openForSource());
   }
 
   applyStatus(status: string): void {
@@ -184,7 +201,27 @@ export class RegisterListComponent implements OnInit, OnChanges {
     const definition = this.facade.definition();
     if (!definition) { return; }
     this.form.setControl('values', registerControls(this.fb, definition.fields));
+    this.form.controls.sourceId.setValidators(definition.source ? [Validators.required] : []);
     this.form.reset();
+    this.showForm.set(true);
+    if (definition.source) { void this.facade.loadSources(this.code()); }
+  }
+
+  searchSources(term: string): void {
+    this.form.controls.sourceId.setValue('');
+    void this.facade.loadSources(this.code(), term.trim() || undefined);
+  }
+
+  /** Opens the form with the source named in the query string already chosen. */
+  private async openForSource(): Promise<void> {
+    const source = this.source();
+    const definition = this.facade.definition();
+    if (!source || !definition?.source || !this.perms.can('registers.create')) { return; }
+    this.form.setControl('values', registerControls(this.fb, definition.fields));
+    this.form.controls.sourceId.setValidators([Validators.required]);
+    this.form.reset();
+    await this.facade.loadSources(this.code(), undefined, source);
+    if (this.facade.sources().some((o) => o.id === source)) { this.form.controls.sourceId.setValue(source); }
     this.showForm.set(true);
   }
 
@@ -196,6 +233,7 @@ export class RegisterListComponent implements OnInit, OnChanges {
       values: registerValues(this.form.controls.values),
       ownerUserId: raw.ownerUserId || null,
       dueDate: raw.dueDate || null,
+      sourceId: raw.sourceId || null,
     });
     if (id) {
       this.showForm.set(false);

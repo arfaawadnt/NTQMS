@@ -4,8 +4,10 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { QcFacade } from './qc.facade';
 import { I18nService } from '../../core/i18n.service';
+import { PermissionsService } from '../../core/permissions.service';
 import { AuthService } from '../../core/auth.service';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
+import { LinkedRegisterRecordsComponent } from '../../shared/ui/linked-register-records.component';
 import { StatusPillComponent } from '../../shared/ui/status-pill.component';
 import { WorkflowStepperComponent } from '../../shared/ui/workflow-stepper.component';
 import { AuditTrailComponent } from '../../shared/ui/audit-trail.component';
@@ -19,7 +21,7 @@ import { LeveyJenningsChartComponent } from './levey-jennings-chart.component';
 @Component({
     selector: 'qams-qc-profile-detail',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [ReactiveFormsModule, DatePipe, DecimalPipe, RouterLink, PageHeaderComponent, StatusPillComponent, WorkflowStepperComponent, AuditTrailComponent, LeveyJenningsChartComponent],
+    imports: [ReactiveFormsModule, DatePipe, DecimalPipe, RouterLink, PageHeaderComponent, StatusPillComponent, WorkflowStepperComponent, AuditTrailComponent, LinkedRegisterRecordsComponent, LeveyJenningsChartComponent],
     template: `
     @if (facade.selected(); as p) {
       <qams-page-header [title]="p.analyte + ' — ' + p.instrument" [subtitle]="i18n.t('qc.lot') + ': ' + p.controlLot + ' · μ=' + p.targetMean + ' σ=' + p.targetSd">
@@ -69,6 +71,9 @@ import { LeveyJenningsChartComponent } from './levey-jennings-chart.component';
                     } @else if (r.troubleshootingNote) {
                       <span class="muted" [title]="r.troubleshootingNote">✓ {{ i18n.t('qc.resolved') }}</span>
                     }
+                    @if (r.outcome !== 'InControl' && perms.can('registers.create')) {
+                      <a [routerLink]="['/registers', 'qc-exceptions']" [queryParams]="{ source: r.id }">{{ i18n.t('reg.raiseException') }}</a>
+                    }
                   </td>
                 </tr>
                 @if (troubleshootId() === r.id) {
@@ -86,6 +91,9 @@ import { LeveyJenningsChartComponent } from './levey-jennings-chart.component';
         }
       </section>
     
+      <qams-linked-register-records kind="QcRun" register="qc-exceptions"
+                                    titleKey="nav.reg.qcExceptions" [parentId]="p.id" />
+
       <qams-audit-trail [subject]="p.id" />
     } @else {
       <p class="muted">{{ i18n.t('common.loading') }}</p>
@@ -105,6 +113,7 @@ import { LeveyJenningsChartComponent } from './levey-jennings-chart.component';
 export class QcProfileDetailComponent implements OnInit {
   readonly facade = inject(QcFacade);
   readonly i18n = inject(I18nService);
+  readonly perms = inject(PermissionsService);
   private readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
 

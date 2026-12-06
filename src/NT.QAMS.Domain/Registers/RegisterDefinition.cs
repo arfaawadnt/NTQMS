@@ -52,6 +52,26 @@ public sealed record RegisterField(
 /// <param name="Label">The stage's name on screen.</param>
 public sealed record RegisterStage(string Key, RegisterText Label);
 
+/// <summary>
+/// The kind of record in another module that a register's records are raised
+/// against. A register with a source cannot hold a record that does not point at
+/// one real record of that kind.
+/// </summary>
+public enum RegisterSourceKind
+{
+    /// <summary>An instrument in the equipment list.</summary>
+    Equipment,
+
+    /// <summary>One QC run that violated a control rule.</summary>
+    QcRun,
+
+    /// <summary>A year's proficiency-testing plan.</summary>
+    PtPlan,
+
+    /// <summary>A reference standard or reference material.</summary>
+    ReferenceStandard,
+}
+
 /// <summary>Everything that describes a register: its name, numbering, fields and stages.</summary>
 /// <param name="Name">The register's built-in name.</param>
 /// <param name="RefPrefix">Prefix of its record numbers, e.g. <c>EXD</c> gives <c>EXD-2026-0001</c>.</param>
@@ -63,13 +83,18 @@ public sealed record RegisterStage(string Key, RegisterText Label);
 /// working in it needs the confidential-registers permission on top of the
 /// ordinary register permissions.
 /// </param>
+/// <param name="Source">
+/// The kind of record every record of this register is raised against (an
+/// instrument, a QC run, …); null for a register that stands on its own.
+/// </param>
 public sealed record RegisterSpec(
     RegisterText Name,
     string RefPrefix,
     IReadOnlyList<string> Frameworks,
     IReadOnlyList<RegisterField> Fields,
     IReadOnlyList<RegisterStage> Stages,
-    bool Confidential = false);
+    bool Confidential = false,
+    RegisterSourceKind? Source = null);
 
 /// <summary>
 /// Control-plane aggregate: one version of one register the platform ships. NOT

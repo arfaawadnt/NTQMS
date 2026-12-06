@@ -3418,6 +3418,17 @@ export interface RegisterStage { key: string; label: RegisterText; }
 export interface RegisterDefinition {
   id: string; code: string; version: number; name: RegisterText; refPrefix: string; frameworks: string[];
   fields: RegisterField[]; stages: RegisterStage[]; confidential: boolean;
+  /** Set when every record of the register is raised against a record of that kind. */
+  source: RegisterSourceKind | null;
+}
+/** The kind of record in another module that a register's records are raised against. */
+export type RegisterSourceKind = 'Equipment' | 'QcRun' | 'PtPlan' | 'ReferenceStandard';
+/** A record a new register record can be raised against. */
+export interface RegisterSourceOption { id: string; label: string; }
+/** A register record as listed on the page of the record it was raised against. */
+export interface LinkedRegisterRecord {
+  id: string; registerCode: string; registerName: RegisterText; recordRef: string; title: string;
+  stageLabel: RegisterText | null; status: RegisterRecordStatus; sourceId: string; sourceRef: string; createdAtUtc: string;
 }
 export interface RegisterSummary {
   code: string; name: RegisterText; refPrefix: string; frameworks: string[]; openRecords: number; totalRecords: number;
@@ -3427,6 +3438,8 @@ export type RegisterRecordStatus = 'Open' | 'Closed' | 'Voided';
 export const REGISTER_RECORD_STATUSES: readonly RegisterRecordStatus[] = ['Open', 'Closed', 'Voided'];
 export interface SaveRegisterRecordRequest {
   title: string; values: Record<string, string | null>; ownerUserId: string | null; dueDate: string | null;
+  /** Read when the record is created, in a register that has a source. */
+  sourceId?: string | null;
 }
 export interface RegisterRecordListItem {
   id: string; recordRef: string; title: string; stageKey: string; stageLabel: RegisterText | null;
@@ -3441,4 +3454,5 @@ export interface RegisterRecordDetail {
   status: RegisterRecordStatus; ownerUserId: string | null; dueDate: string | null; voidReason: string | null;
   createdAtUtc: string; createdBy: string | null; definition: RegisterDefinition; history: RegisterStageChange[];
   evidence: RegisterEvidence[]; linkedNcId: string | null; linkedNcRef: string | null;
+  sourceKind: RegisterSourceKind | null; sourceId: string | null; sourceRef: string | null;
 }

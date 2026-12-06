@@ -12747,5 +12747,60 @@ BEGIN
     VALUES ('20261205223511_GrantRegisterPermissions', '9.0.21');
     END IF;
 END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261206063633_AddRegisterSourceLink') THEN
+    ALTER TABLE qams.register_record ADD source_id uuid;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261206063633_AddRegisterSourceLink') THEN
+    ALTER TABLE qams.register_record ADD source_kind character varying(30);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261206063633_AddRegisterSourceLink') THEN
+    ALTER TABLE qams.register_record ADD source_ref character varying(300);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261206063633_AddRegisterSourceLink') THEN
+    CREATE INDEX ix_register_record_tenant_source ON qams.register_record (tenant_id, source_kind, source_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261206063633_AddRegisterSourceLink') THEN
+    ALTER TABLE qams.register_record ADD CONSTRAINT ck_register_record_source_kind_domain
+      CHECK (source_kind IS NULL OR source_kind IN ('Equipment','QcRun','PtPlan','ReferenceStandard')) NOT VALID;
+    ALTER TABLE qams.register_record VALIDATE CONSTRAINT ck_register_record_source_kind_domain;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261206063633_AddRegisterSourceLink') THEN
+    ALTER TABLE qams.register_record ADD CONSTRAINT ck_register_record_source_whole
+      CHECK ((source_kind IS NULL AND source_id IS NULL AND source_ref IS NULL)
+          OR (source_kind IS NOT NULL AND source_id IS NOT NULL AND source_ref IS NOT NULL)) NOT VALID;
+    ALTER TABLE qams.register_record VALIDATE CONSTRAINT ck_register_record_source_whole;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261206063633_AddRegisterSourceLink') THEN
+    INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+    VALUES ('20261206063633_AddRegisterSourceLink', '9.0.21');
+    END IF;
+END $EF$;
 COMMIT;
 

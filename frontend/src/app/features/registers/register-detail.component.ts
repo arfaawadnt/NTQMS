@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, OnChanges, OnInit, computed, inject, input, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { RegistersFacade } from './registers.facade';
 import { I18nService } from '../../core/i18n.service';
 import { OrgDataService } from '../../core/org-data.service';
 import { PermissionsService } from '../../core/permissions.service';
 import { TextPromptService } from '../../core/text-prompt.service';
-import { RegisterField, RegisterRecordDetail } from '../../core/models';
+import { RegisterField, RegisterRecordDetail, RegisterSourceKind } from '../../core/models';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 import { StatusPillComponent } from '../../shared/ui/status-pill.component';
 import { UserSelectComponent } from '../../shared/ui/user-select.component';
@@ -14,6 +15,13 @@ import { RegisterFieldsComponent, registerControls, registerValues } from '../..
 
 /** Longest record title; mirrors RegisterRecord.MaxTitleLength. */
 const MAX_TITLE = 300;
+
+/** Where the page of a source record lives. A QC run has no page of its own. */
+const SOURCE_PAGES: Partial<Record<RegisterSourceKind, string>> = {
+  Equipment: '/equipment',
+  PtPlan: '/pt-plans',
+  ReferenceStandard: '/reference-standards',
+};
 
 /**
  * The workspace of one register record: its values under the names its own
@@ -23,7 +31,7 @@ const MAX_TITLE = 300;
 @Component({
     selector: 'qams-register-detail',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [ReactiveFormsModule, DatePipe, PageHeaderComponent, StatusPillComponent, UserSelectComponent, RegisterFieldsComponent],
+    imports: [ReactiveFormsModule, DatePipe, RouterLink, PageHeaderComponent, StatusPillComponent, UserSelectComponent, RegisterFieldsComponent],
     template: `
     @if (facade.selected(); as r) {
       <qams-page-header [title]="r.recordRef + ' — ' + r.title" [subtitle]="i18n.label(r.definition.name, null)">
@@ -41,6 +49,12 @@ const MAX_TITLE = 300;
         <div><span class="muted">{{ i18n.t('reg.owner') }}</span> {{ org.userName(r.ownerUserId) || '—' }}</div>
         <div><span class="muted">{{ i18n.t('reg.dueDate') }}</span> @if (r.dueDate) { {{ r.dueDate | date:'mediumDate' }} } @else { — }</div>
         <div><span class="muted">{{ i18n.t('reg.createdBy') }}</span> {{ r.createdBy || '—' }} · {{ r.createdAtUtc | date:'medium' }}</div>
+        @if (r.sourceKind) {
+          <div>
+            <span class="muted">{{ i18n.t('reg.source.' + r.sourceKind) }}</span>
+            @if (sourcePage(r); as page) { <a [routerLink]="page">{{ r.sourceRef }}</a> } @else { {{ r.sourceRef }} }
+          </div>
+        }
       </div>
 
       @if (r.status === 'Open') {
@@ -198,6 +212,12 @@ export class RegisterDetailComponent implements OnInit, OnChanges {
 
   readonly id = input.required<string>();
   readonly editing = signal(false);
+
+  /** The route of the record this one was raised against, when that kind of record has a page. */
+  sourcePage(r: RegisterRecordDetail): string[] | null {
+    const base = r.sourceKind ? SOURCE_PAGES[r.sourceKind] : undefined;
+    return base && r.sourceId ? [base, r.sourceId] : null;
+  }
   readonly ncRef = signal('');
 
   readonly stageIndex = computed(() => {

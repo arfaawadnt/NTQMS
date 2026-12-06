@@ -7180,6 +7180,20 @@ namespace NT.QAMS.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("register_code");
 
+                    b.Property<Guid?>("SourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_id");
+
+                    b.Property<string>("SourceKind")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("source_kind");
+
+                    b.Property<string>("SourceRef")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("source_ref");
+
                     b.Property<string>("StageKey")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -7228,6 +7242,9 @@ namespace NT.QAMS.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TenantId", "RegisterCode", "Status")
                         .HasDatabaseName("ix_register_record_tenant_id_register_code_status");
+
+                    b.HasIndex("TenantId", "SourceKind", "SourceId")
+                        .HasDatabaseName("ix_register_record_tenant_source");
 
                     b.ToTable("register_record", "qams");
                 });

@@ -63,6 +63,11 @@ public sealed class RegisterEvidence : Entity
     public DateTimeOffset AddedAtUtc { get; private set; }
 }
 
+/// <summary>The record in another module that a register record is raised against.</summary>
+/// <param name="Id">That record's id.</param>
+/// <param name="Label">How it reads to a user (its number and name), kept on the register record as written.</param>
+public sealed record RegisterSourceLink(Guid Id, string Label);
+
 public sealed record RegisterEvidenceAttached(Guid RecordId, string RecordRef, Guid FileId, string FileName) : DomainEvent;
 
 public sealed record RegisterEvidenceRemoved(Guid RecordId, string RecordRef, Guid FileId) : DomainEvent;
@@ -91,6 +96,11 @@ public sealed record RegisterRecordVoided(Guid RecordId, string RegisterCode, st
 /// While it is open a record can carry evidence files and can point at the
 /// nonconformance (and so the CAPA) raised because of it.
 /// </para>
+/// <para>
+/// In a register that has a source, a record is raised against one record of
+/// that kind — an instrument, a QC run — and keeps pointing at it for good: the
+/// source is set when the record is created and never changes.
+/// </para>
 /// </summary>
 public sealed class RegisterRecord : AggregateRoot, ITenantScoped
 {
@@ -99,6 +109,7 @@ public sealed class RegisterRecord : AggregateRoot, ITenantScoped
     public const int MaxRefLength = 30;
     public const int MaxEvidenceFiles = 20;
     public const int MaxFileNameLength = 255;
+    public const int MaxSourceRefLength = 300;
 
     private readonly List<RegisterStageChange> _history = [];
     private readonly List<RegisterEvidence> _evidence = [];
@@ -136,6 +147,15 @@ public sealed class RegisterRecord : AggregateRoot, ITenantScoped
     /// <summary>That nonconformance's number, kept so the record reads without a lookup.</summary>
     public string? LinkedNcRef { get; private set; }
 
+    /// <summary>The kind of record this one is raised against; null in a register without a source.</summary>
+    public RegisterSourceKind? SourceKind { get; private set; }
+
+    /// <summary>The record this one is raised against.</summary>
+    public Guid? SourceId { get; private set; }
+
+    /// <summary>How that record read when this one was created, kept so it reads without a lookup.</summary>
+    public string? SourceRef { get; private set; }
+
     public IReadOnlyList<RegisterStageChange> History => _history.AsReadOnly();
 
     public IReadOnlyList<RegisterEvidence> Evidence => _evidence.AsReadOnly();
@@ -146,13 +166,27 @@ public sealed class RegisterRecord : AggregateRoot, ITenantScoped
         string title,
         IReadOnlyDictionary<string, string?>? values,
         Guid? ownerUserId,
-        DateOnly? dueDate)
+        DateOnly? dueDate,
+        RegisterSourceLink? source = null)
     {
         ArgumentNullException.ThrowIfNull(definition);
         if (string.IsNullOrWhiteSpace(recordRef))
         {
             throw new DomainException("REG-030", "A record number is required.");
         }
+
+        var kind = definition.Spec.Source;
+        if (kind is null && source is not null)
+        {
+            throw new DomainException("REG-050", "This register's records are not raised against another record.");
+        }
+
+        if (kind is not null && (source is null || source.Id == Guid.Empty || string.IsNullOrWhiteSpace(source.Label)))
+        {
+            throw new DomainException("REG-049", "Choose the record this one is raised against.");
+        }
+
+        var label = source?.Label.Trim();
 
         var record = new RegisterRecord
         {
@@ -165,6 +199,9 @@ public sealed class RegisterRecord : AggregateRoot, ITenantScoped
             Status = RegisterRecordStatus.Open,
             OwnerUserId = ownerUserId,
             DueDate = dueDate,
+            SourceKind = kind,
+            SourceId = source?.Id,
+            SourceRef = label is { Length: > MaxSourceRefLength } ? label[..MaxSourceRefLength] : label,
         };
         record.Raise(new RegisterRecordCreated(record.Id, record.RegisterCode, record.RecordRef));
         return record;

@@ -28,7 +28,7 @@ describe('RegistersFacade', () => {
       { key: 'remarks', label: text('Remarks'), type: 'LongText', required: false, choices: [] },
     ],
     stages: [{ key: 'open', label: text('Open') }, { key: 'completed', label: text('Completed') }],
-    confidential: false,
+    confidential: false, source: null,
   };
   const item = (id: string): RegisterRecordListItem => ({
     id, recordRef: `RLA-2026-${id}`, title: `Lot ${id}`, stageKey: 'open', stageLabel: text('Open'), status: 'Open',
@@ -40,6 +40,7 @@ describe('RegistersFacade', () => {
     id: 'r1', recordRef: 'RLA-2026-0001', title: 'Lot 1', values: { reagent: 'Glucose' }, stageKey: 'open',
     status: 'Open', ownerUserId: null, dueDate: null, voidReason: null, createdAtUtc: '2026-12-06T09:00:00Z',
     createdBy: 'Admin', definition, history: [], evidence: [], linkedNcId: null, linkedNcRef: null,
+    sourceKind: null, sourceId: null, sourceRef: null,
   };
 
   beforeEach(() => {
@@ -150,6 +151,34 @@ describe('RegistersFacade', () => {
 
     expect(facade.error()).toBe("No nonconformance has the number 'NC-0000-0000'.");
     expect(facade.selected()).toBeNull();
+  });
+
+  it('loads what a record can be raised against, narrowed by a search term or to one id', async () => {
+    const searched = facade.loadSources('oot-impact-assessments', 'analyser');
+    const bySearch = http.expectOne((r) => r.url === `${registers}/oot-impact-assessments/sources`);
+    expect(bySearch.request.params.get('search')).toBe('analyser');
+    expect(bySearch.request.params.has('id')).toBeFalse();
+    bySearch.flush([{ id: 'e1', label: 'EQ-0001 — Analyser A' }]);
+    await searched;
+    expect(facade.sources()).toEqual([{ id: 'e1', label: 'EQ-0001 — Analyser A' }]);
+
+    const one = facade.loadSources('oot-impact-assessments', undefined, 'e2');
+    expect(facade.sources()).toEqual([]);
+    const byId = http.expectOne((r) => r.url === `${registers}/oot-impact-assessments/sources`);
+    expect(byId.request.params.get('id')).toBe('e2');
+    byId.flush([]);
+    await one;
+    expect(facade.sources()).toEqual([]);
+  });
+
+  it('sends the chosen source with a new record', async () => {
+    const created = facade.create('oot-impact-assessments', {
+      title: 'Balance out of tolerance', values: {}, ownerUserId: null, dueDate: null, sourceId: 'e1',
+    });
+    const post = http.expectOne(`${registers}/oot-impact-assessments/records`);
+    expect(post.request.body.sourceId).toBe('e1');
+    post.flush({ id: 'r9' });
+    expect(await created).toBe('r9');
   });
 
   it('builds one control per field, required where the register says so, and sends empty fields as null', () => {

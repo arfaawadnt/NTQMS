@@ -46,12 +46,25 @@ public sealed class RegistersController(ISender sender) : ControllerBase
         [FromQuery] int pageSize = PageRequest.DefaultPageSize) =>
         Ok(await sender.Send(new GetRegisterRecordsQuery(code, status, search, page, pageSize), ct));
 
+    /// <summary>
+    /// The records a new record of this register can be raised against (instruments,
+    /// QC runs that broke a rule, …), newest first, optionally narrowed by a search
+    /// term or to one id.
+    /// </summary>
+    [HttpGet("{code}/sources")]
+    [RequirePermission(PermissionCatalog.Registers, PermissionAction.View)]
+    [ProducesResponseType(typeof(IReadOnlyList<RegisterSourceOptionDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> Sources(
+        string code, [FromQuery] string? search, [FromQuery] Guid? id, CancellationToken ct) =>
+        Ok(await sender.Send(new GetRegisterSourcesQuery(code, search, id), ct));
+
     [HttpPost("{code}/records")]
     [RequirePermission(PermissionCatalog.Registers, PermissionAction.Create)]
     public async Task<IActionResult> CreateRecord(string code, SaveRegisterRecordRequest request, CancellationToken ct)
     {
         var id = await sender.Send(
-            new CreateRegisterRecordCommand(code, request.Title, request.Values, request.OwnerUserId, request.DueDate), ct);
+            new CreateRegisterRecordCommand(
+                code, request.Title, request.Values, request.OwnerUserId, request.DueDate, request.SourceId), ct);
         return CreatedAtAction(nameof(RegisterRecordsController.GetById), "RegisterRecords", new { id }, new { id });
     }
 }
@@ -62,6 +75,18 @@ public sealed class RegistersController(ISender sender) : ControllerBase
 [Authorize]
 public sealed class RegisterRecordsController(ISender sender) : ControllerBase
 {
+    /// <summary>
+    /// The register records raised against one record of another module. For QC
+    /// runs, <paramref name="parentId"/> gives the records of every run of one QC
+    /// profile instead.
+    /// </summary>
+    [HttpGet("by-source")]
+    [RequirePermission(PermissionCatalog.Registers, PermissionAction.View)]
+    [ProducesResponseType(typeof(IReadOnlyList<LinkedRegisterRecordDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> BySource(
+        [FromQuery] string kind, [FromQuery] Guid? sourceId, [FromQuery] Guid? parentId, CancellationToken ct) =>
+        Ok(await sender.Send(new GetRegisterRecordsBySourceQuery(kind, sourceId, parentId), ct));
+
     [HttpGet("{id:guid}")]
     [RequirePermission(PermissionCatalog.Registers, PermissionAction.View)]
     [ProducesResponseType(typeof(RegisterRecordDetailDto), StatusCodes.Status200OK)]

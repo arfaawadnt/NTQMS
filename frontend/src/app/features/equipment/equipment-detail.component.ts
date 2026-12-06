@@ -13,6 +13,7 @@ import {
   SAFETY_NOTICE_TYPES, SafetyNoticeSeverity, SafetyNoticeType,
 } from '../../core/models';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
+import { LinkedRegisterRecordsComponent } from '../../shared/ui/linked-register-records.component';
 import { StatusPillComponent } from '../../shared/ui/status-pill.component';
 import { WorkflowStepperComponent } from '../../shared/ui/workflow-stepper.component';
 import { AuditTrailComponent } from '../../shared/ui/audit-trail.component';
@@ -26,7 +27,7 @@ import { LovSelectComponent } from '../../shared/ui/lov-select.component';
 @Component({
     selector: 'qams-equipment-detail',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [ReactiveFormsModule, DatePipe, RouterLink, PageHeaderComponent, StatusPillComponent, WorkflowStepperComponent, AuditTrailComponent, LovSelectComponent],
+    imports: [ReactiveFormsModule, DatePipe, RouterLink, PageHeaderComponent, StatusPillComponent, WorkflowStepperComponent, AuditTrailComponent, LinkedRegisterRecordsComponent, LovSelectComponent],
     template: `
     @if (item(); as e) {
       <qams-page-header [title]="e.code + ' — ' + e.name" [subtitle]="e.serialNumber">
@@ -297,6 +298,9 @@ import { LovSelectComponent } from '../../shared/ui/lov-select.component';
           }
         </section>
       }
+
+      <qams-linked-register-records kind="Equipment" register="oot-impact-assessments"
+                                    titleKey="nav.reg.ootImpactAssessments" [sourceId]="e.id" />
 
       <qams-audit-trail [subject]="e.id" />
     } @else {

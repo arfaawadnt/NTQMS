@@ -9,6 +9,7 @@ import { I18nService } from '../../core/i18n.service';
 import { PermissionsService } from '../../core/permissions.service';
 import { PtEnrollment } from '../../core/models';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
+import { LinkedRegisterRecordsComponent } from '../../shared/ui/linked-register-records.component';
 import { StatusPillComponent } from '../../shared/ui/status-pill.component';
 import { WorkflowStepperComponent } from '../../shared/ui/workflow-stepper.component';
 import { AuditTrailComponent } from '../../shared/ui/audit-trail.component';
@@ -23,7 +24,7 @@ import { SignatureManifestComponent } from '../../shared/ui/signature-manifest.c
 @Component({
     selector: 'qams-pt-plan-detail',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [ReactiveFormsModule, DatePipe, RouterLink, PageHeaderComponent, StatusPillComponent, WorkflowStepperComponent, AuditTrailComponent, EsignDialogComponent, SignatureManifestComponent],
+    imports: [ReactiveFormsModule, DatePipe, RouterLink, PageHeaderComponent, StatusPillComponent, WorkflowStepperComponent, AuditTrailComponent, LinkedRegisterRecordsComponent, EsignDialogComponent, SignatureManifestComponent],
     template: `
     @if (item(); as p) {
       <qams-page-header [title]="p.planRef + ' — ' + p.year" [subtitle]="i18n.t('ptp.subtitle')">
@@ -134,6 +135,9 @@ import { SignatureManifestComponent } from '../../shared/ui/signature-manifest.c
           <p>{{ p.closureSummary }}</p>
         </section>
       }
+
+      <qams-linked-register-records kind="PtPlan" register="alternative-assessments"
+                                    titleKey="nav.reg.alternativeAssessments" [sourceId]="p.id" />
 
       <qams-signature-manifest [subjectUrl]="'/api/pt-plans/' + p.id + '/signatures'" />
 

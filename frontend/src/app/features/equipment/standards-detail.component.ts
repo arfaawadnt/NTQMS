@@ -6,6 +6,7 @@ import { StandardsFacade } from './standards.facade';
 import { I18nService } from '../../core/i18n.service';
 import { PermissionsService } from '../../core/permissions.service';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
+import { LinkedRegisterRecordsComponent } from '../../shared/ui/linked-register-records.component';
 import { StatusPillComponent } from '../../shared/ui/status-pill.component';
 import { WorkflowStepperComponent } from '../../shared/ui/workflow-stepper.component';
 import { AuditTrailComponent } from '../../shared/ui/audit-trail.component';
@@ -19,7 +20,7 @@ import { AuditTrailComponent } from '../../shared/ui/audit-trail.component';
 @Component({
     selector: 'qams-standards-detail',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [ReactiveFormsModule, DatePipe, RouterLink, PageHeaderComponent, StatusPillComponent, WorkflowStepperComponent, AuditTrailComponent],
+    imports: [ReactiveFormsModule, DatePipe, RouterLink, PageHeaderComponent, StatusPillComponent, WorkflowStepperComponent, AuditTrailComponent, LinkedRegisterRecordsComponent],
     template: `
     @if (item(); as s) {
       <qams-page-header [title]="s.standardRef + ' — ' + s.name" [subtitle]="i18n.t('std.type' + s.type)">
@@ -69,6 +70,9 @@ import { AuditTrailComponent } from '../../shared/ui/audit-trail.component';
           <p class="muted">{{ i18n.t('std.retiredNote') }}</p>
         }
       </section>
+
+      <qams-linked-register-records kind="ReferenceStandard" register="traceability-chains"
+                                    titleKey="nav.reg.traceabilityChains" [sourceId]="s.id" />
 
       <qams-audit-trail [subject]="s.id" />
     } @else {

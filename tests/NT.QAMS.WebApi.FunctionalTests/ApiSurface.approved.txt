@@ -175,10 +175,12 @@ GET /api/reference-interval-studies/{id}
 GET /api/reference-interval-studies/{id}/signatures
 GET /api/reference-standards
 GET /api/reference-standards/{id}
+GET /api/register-records/by-source
 GET /api/register-records/{id}
 GET /api/registers
 GET /api/registers/{code}
 GET /api/registers/{code}/records
+GET /api/registers/{code}/sources
 GET /api/reports/kpi-history
 GET /api/reports/kpis
 GET /api/reports/nc-pareto
@@ -371,10 +373,12 @@ GET /api/v{version}/reference-interval-studies/{id}
 GET /api/v{version}/reference-interval-studies/{id}/signatures
 GET /api/v{version}/reference-standards
 GET /api/v{version}/reference-standards/{id}
+GET /api/v{version}/register-records/by-source
 GET /api/v{version}/register-records/{id}
 GET /api/v{version}/registers
 GET /api/v{version}/registers/{code}
 GET /api/v{version}/registers/{code}/records
+GET /api/v{version}/registers/{code}/sources
 GET /api/v{version}/reports/kpi-history
 GET /api/v{version}/reports/kpis
 GET /api/v{version}/reports/nc-pareto

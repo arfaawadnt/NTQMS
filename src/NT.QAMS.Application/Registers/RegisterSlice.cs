@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using FluentValidation;
@@ -5,7 +6,9 @@ using Microsoft.EntityFrameworkCore;
 using NT.QAMS.Application.Abstractions;
 using NT.QAMS.Contracts.Common;
 using NT.QAMS.Contracts.Registers;
+using NT.QAMS.Domain.AnalyticalQuality;
 using NT.QAMS.Domain.Authorization;
+using NT.QAMS.Domain.Equipment;
 using NT.QAMS.Domain.Registers;
 using NT.QAMS.SharedKernel.Abstractions;
 using NT.QAMS.SharedKernel.Primitives;
@@ -128,7 +131,126 @@ internal static class RegisterLookup
             f.Required,
             (f.Choices ?? []).Select(c => new RegisterChoiceDto(c.Value, Text(c.Label))).ToArray())).ToArray(),
         definition.Spec.Stages.Select(s => new RegisterStageDto(s.Key, Text(s.Label))).ToArray(),
-        definition.Spec.Confidential);
+        definition.Spec.Confidential,
+        definition.Spec.Source?.ToString());
+}
+
+/// <summary>
+/// The records of other modules that register records are raised against. This is
+/// the one place the register engine reads those modules: it only looks a record
+/// up and words its label, and never writes to it.
+/// </summary>
+internal static class RegisterSources
+{
+    /// <summary>How many records the picker is offered at once; a search narrows the rest.</summary>
+    public const int MaxOptions = 50;
+
+    private static readonly string InControl = WestgardOutcome.InControl.ToString();
+
+    /// <summary>
+    /// The records of one kind a new register record can be raised against:
+    /// instruments and reference standards still in use, QC runs that broke a
+    /// rule, PT plans. Narrowed by a search term, or to one id.
+    /// </summary>
+    public static async Task<IReadOnlyList<RegisterSourceOptionDto>> OptionsAsync(
+        IAppDbContext db, RegisterSourceKind kind, string? search, Guid? id, CancellationToken ct)
+    {
+        var term = string.IsNullOrWhiteSpace(search) ? null : search.Trim().ToLower();
+        switch (kind)
+        {
+            case RegisterSourceKind.Equipment:
+            {
+                var rows = await db.EquipmentItems.AsNoTracking()
+                    .Where(e => e.Status != EquipmentStatus.Retired)
+                    .Where(e => id == null || e.Id == id)
+                    .Where(e => term == null || e.Code.ToLower().Contains(term) || e.Name.ToLower().Contains(term))
+                    .OrderBy(e => e.Code)
+                    .Take(MaxOptions)
+                    .Select(e => new { e.Id, e.Code, e.Name })
+                    .ToListAsync(ct);
+                return rows.Select(e => new RegisterSourceOptionDto(e.Id, $"{e.Code} — {e.Name}")).ToList();
+            }
+
+            case RegisterSourceKind.ReferenceStandard:
+            {
+                var rows = await db.ReferenceStandards.AsNoTracking()
+                    .Where(r => r.Status != ReferenceStandardStatus.Retired)
+                    .Where(r => id == null || r.Id == id)
+                    .Where(r => term == null || r.StandardRef.ToLower().Contains(term) || r.Name.ToLower().Contains(term))
+                    .OrderBy(r => r.StandardRef)
+                    .Take(MaxOptions)
+                    .Select(r => new { r.Id, r.StandardRef, r.Name })
+                    .ToListAsync(ct);
+                return rows.Select(r => new RegisterSourceOptionDto(r.Id, $"{r.StandardRef} — {r.Name}")).ToList();
+            }
+
+            case RegisterSourceKind.PtPlan:
+            {
+                var rows = await db.PtPlans.AsNoTracking()
+                    .Where(p => id == null || p.Id == id)
+                    .Where(p => term == null || p.PlanRef.ToLower().Contains(term))
+                    .OrderByDescending(p => p.Year)
+                    .Take(MaxOptions)
+                    .Select(p => new { p.Id, p.PlanRef, p.Year })
+                    .ToListAsync(ct);
+                return rows
+                    .Select(p => new RegisterSourceOptionDto(p.Id, string.Create(CultureInfo.InvariantCulture, $"{p.PlanRef} ({p.Year})")))
+                    .ToList();
+            }
+
+            case RegisterSourceKind.QcRun:
+            {
+                var rows = await (
+                        from run in db.QcRuns.AsNoTracking()
+                        join profile in db.QcProfiles.AsNoTracking() on run.ProfileId equals profile.Id
+                        where run.Outcome != InControl
+                            && (id == null || run.Id == id)
+                            && (term == null || profile.Analyte.ToLower().Contains(term) || profile.Instrument.ToLower().Contains(term))
+                        orderby run.MeasuredAtUtc descending
+                        select new { run.Id, run.MeasuredAtUtc, run.ViolatedRules, run.Outcome, profile.Analyte, profile.Instrument })
+                    .Take(MaxOptions)
+                    .ToListAsync(ct);
+                return rows
+                    .Select(r => new RegisterSourceOptionDto(r.Id, string.Create(
+                        CultureInfo.InvariantCulture,
+                        $"{r.Analyte} · {r.Instrument} · {r.MeasuredAtUtc.UtcDateTime:yyyy-MM-dd HH:mm} UTC · {(r.ViolatedRules.Length > 0 ? r.ViolatedRules : r.Outcome)}")))
+                    .ToList();
+            }
+
+            default:
+                throw new DomainException("REG-052", "Unknown kind of source record.");
+        }
+    }
+
+    /// <summary>
+    /// Read-guard for a new record: the source the caller chose must be one the
+    /// register accepts and must exist for this client. Returns it with its label,
+    /// or null for a register without a source.
+    /// </summary>
+    public static async Task<RegisterSourceLink?> LinkAsync(
+        IAppDbContext db, RegisterDefinition definition, Guid? sourceId, CancellationToken ct)
+    {
+        if (definition.Spec.Source is not { } kind)
+        {
+            return sourceId is null
+                ? null
+                : throw new DomainException("REG-050", "This register's records are not raised against another record.");
+        }
+
+        if (sourceId is not { } id || id == Guid.Empty)
+        {
+            throw new DomainException("REG-049", "Choose the record this one is raised against.");
+        }
+
+        var found = (await OptionsAsync(db, kind, search: null, id, ct)).SingleOrDefault()
+            ?? throw new DomainException("REG-051", "The chosen record was not found, or records can no longer be raised against it.");
+        return new RegisterSourceLink(found.Id, found.Label);
+    }
+
+    public static RegisterSourceKind Parse(string? kind) =>
+        Enum.TryParse<RegisterSourceKind>(kind, ignoreCase: true, out var parsed) && Enum.IsDefined(parsed)
+            ? parsed
+            : throw new DomainException("REG-052", "Unknown kind of source record.");
 }
 
 // ── Queries ──────────────────────────────────────────────────────────────────
@@ -256,7 +378,84 @@ public sealed class GetRegisterRecordByIdHandler(IAppDbContext db, IUserPrivileg
                 .Select(e => new RegisterEvidenceDto(e.Id, e.FileId, e.FileName, e.AddedByUserId, e.AddedAtUtc))
                 .ToList(),
             record.LinkedNcId,
-            record.LinkedNcRef);
+            record.LinkedNcRef,
+            record.SourceKind?.ToString(),
+            record.SourceId,
+            record.SourceRef);
+    }
+}
+
+/// <summary>What a new record of a register can be raised against; empty for a register without a source.</summary>
+public sealed record GetRegisterSourcesQuery(string Code, string? Search = null, Guid? Id = null)
+    : IQuery<IReadOnlyList<RegisterSourceOptionDto>>;
+
+public sealed class GetRegisterSourcesHandler(IAppDbContext db, IUserPrivileges privileges)
+    : IQueryHandler<GetRegisterSourcesQuery, IReadOnlyList<RegisterSourceOptionDto>>
+{
+    public async Task<IReadOnlyList<RegisterSourceOptionDto>> Handle(GetRegisterSourcesQuery q, CancellationToken ct)
+    {
+        var definition = await RegisterLookup.CurrentAsync(db, privileges, q.Code, ct);
+        return definition.Spec.Source is { } kind
+            ? await RegisterSources.OptionsAsync(db, kind, q.Search, q.Id, ct)
+            : [];
+    }
+}
+
+/// <summary>
+/// The register records raised against one record of another module, newest
+/// first — what that record's own page lists. With <paramref name="ParentId"/>
+/// instead of <paramref name="SourceId"/>, the records of every QC run of one QC
+/// profile.
+/// </summary>
+public sealed record GetRegisterRecordsBySourceQuery(string Kind, Guid? SourceId, Guid? ParentId = null)
+    : IQuery<IReadOnlyList<LinkedRegisterRecordDto>>;
+
+public sealed class GetRegisterRecordsBySourceHandler(IAppDbContext db, IUserPrivileges privileges)
+    : IQueryHandler<GetRegisterRecordsBySourceQuery, IReadOnlyList<LinkedRegisterRecordDto>>
+{
+    /// <summary>The most records one source page lists.</summary>
+    public const int MaxRecords = 200;
+
+    public async Task<IReadOnlyList<LinkedRegisterRecordDto>> Handle(GetRegisterRecordsBySourceQuery q, CancellationToken ct)
+    {
+        var kind = RegisterSources.Parse(q.Kind);
+        if ((q.SourceId is null) == (q.ParentId is null) || (q.ParentId is not null && kind != RegisterSourceKind.QcRun))
+        {
+            throw new DomainException(
+                "REG-053", "Name the source record, or — for QC runs only — the QC profile whose runs are meant.");
+        }
+
+        var query = db.RegisterRecords.AsNoTracking().Where(r => r.SourceKind == kind);
+        query = q.SourceId is { } sourceId
+            ? query.Where(r => r.SourceId == sourceId)
+            : query.Where(r => db.QcRuns.Where(run => run.ProfileId == q.ParentId).Select(run => (Guid?)run.Id).Contains(r.SourceId));
+
+        var records = await query
+            .OrderByDescending(r => r.CreatedAtUtc)
+            .Take(MaxRecords)
+            .Select(r => new
+            {
+                r.Id, r.RegisterCode, r.RecordRef, r.Title, r.StageKey, r.Status, r.SourceId, r.SourceRef, r.CreatedAtUtc, r.DefinitionId,
+            })
+            .ToListAsync(ct);
+
+        var definitionIds = records.Select(r => r.DefinitionId).Distinct().ToList();
+        var definitions = await db.RegisterDefinitions.AsNoTracking()
+            .Where(d => definitionIds.Contains(d.Id))
+            .ToDictionaryAsync(d => d.Id, ct);
+
+        return records
+            .Where(r => definitions.TryGetValue(r.DefinitionId, out var definition) && RegisterAccess.CanSee(privileges, definition))
+            .Select(r =>
+            {
+                var definition = definitions[r.DefinitionId];
+                var stage = definition.Spec.Stages.FirstOrDefault(s => s.Key == r.StageKey);
+                return new LinkedRegisterRecordDto(
+                    r.Id, r.RegisterCode, RegisterLookup.Text(definition.Spec.Name), r.RecordRef, r.Title,
+                    stage is null ? null : RegisterLookup.Text(stage.Label),
+                    r.Status.ToString(), r.SourceId!.Value, r.SourceRef ?? string.Empty, r.CreatedAtUtc);
+            })
+            .ToList();
     }
 }
 
@@ -268,7 +467,8 @@ public sealed record CreateRegisterRecordCommand(
     string Title,
     IReadOnlyDictionary<string, string?>? Values,
     Guid? OwnerUserId,
-    DateOnly? DueDate) : ICommand<Guid>;
+    DateOnly? DueDate,
+    Guid? SourceId = null) : ICommand<Guid>;
 
 public sealed class CreateRegisterRecordValidator : AbstractValidator<CreateRegisterRecordCommand>
 {
@@ -292,9 +492,10 @@ public sealed class CreateRegisterRecordHandler(
 
         // Check the content before a number is drawn, so a refused record leaves no gap in the sequence.
         definition.Normalize(c.Values);
+        var source = await RegisterSources.LinkAsync(db, definition, c.SourceId, ct);
 
         var recordRef = await refs.NextAsync(tenantId, definition.Spec.RefPrefix, ct);
-        var record = RegisterRecord.Create(definition, recordRef, c.Title, c.Values, c.OwnerUserId, c.DueDate);
+        var record = RegisterRecord.Create(definition, recordRef, c.Title, c.Values, c.OwnerUserId, c.DueDate, source);
         db.RegisterRecords.Add(record);
         await db.SaveChangesAsync(ct);
         return record.Id;

@@ -50,8 +50,8 @@ public sealed class RegisterDefinitionConfiguration : IEntityTypeConfiguration<R
 /// <summary>
 /// EF mapping for a register record. Tenant-first composite key, the field values
 /// as one jsonb document, and an owned stage-history child with a shadow tenant
-/// column and composite ownership FK. FORCE RLS, the status CHECK domain and the
-/// frozen-record trigger are added in the migration.
+/// column and composite ownership FK. FORCE RLS, the status and source CHECK
+/// constraints and the frozen-record trigger are added in the migrations.
 /// </summary>
 public sealed class RegisterRecordConfiguration : IEntityTypeConfiguration<RegisterRecord>
 {
@@ -72,6 +72,13 @@ public sealed class RegisterRecordConfiguration : IEntityTypeConfiguration<Regis
         builder.Property(r => r.Status).HasConversion<string>().HasMaxLength(20);
         builder.Property(r => r.VoidReason);
         builder.Property(r => r.LinkedNcRef).HasMaxLength(RegisterRecord.MaxRefLength);
+
+        // The source is one of several kinds of record, so it cannot be a foreign key: the
+        // create handler checks it exists for this client, and the record keeps its label.
+        builder.Property(r => r.SourceKind).HasConversion<string>().HasMaxLength(30);
+        builder.Property(r => r.SourceRef).HasMaxLength(RegisterRecord.MaxSourceRefLength);
+        builder.HasIndex(r => new { r.TenantId, r.SourceKind, r.SourceId })
+            .HasDatabaseName("ix_register_record_tenant_source");
 
         // Tenant-composite: a record can only point at a nonconformance of its own client.
         builder.HasOne<Nonconformance>().WithMany()

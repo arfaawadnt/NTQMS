@@ -3,8 +3,8 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
-  CreatedResource, DEFAULT_PAGE_SIZE, Paged, RegisterDefinition, RegisterRecordDetail, RegisterRecordListItem,
-  RegisterSummary, SaveRegisterRecordRequest,
+  CreatedResource, DEFAULT_PAGE_SIZE, LinkedRegisterRecord, Paged, RegisterDefinition, RegisterRecordDetail,
+  RegisterRecordListItem, RegisterSourceKind, RegisterSourceOption, RegisterSummary, SaveRegisterRecordRequest,
 } from '../models';
 
 /** Typed client for the register engine: the shipped registers and their records. */
@@ -29,6 +29,22 @@ export class RegistersApiService {
     if (status) { params = params.set('status', status); }
     if (search) { params = params.set('search', search); }
     return this.http.get<Paged<RegisterRecordListItem>>(`${this.base}/${code}/records`, { params });
+  }
+
+  /** What a new record of the register can be raised against, narrowed by a search term or to one id. */
+  sources(code: string, search?: string, id?: string): Observable<RegisterSourceOption[]> {
+    let params = new HttpParams();
+    if (search) { params = params.set('search', search); }
+    if (id) { params = params.set('id', id); }
+    return this.http.get<RegisterSourceOption[]>(`${this.base}/${code}/sources`, { params });
+  }
+
+  /** The records raised against one source record, or — for QC runs — against the runs of one QC profile. */
+  bySource(kind: RegisterSourceKind, sourceId?: string, parentId?: string): Observable<LinkedRegisterRecord[]> {
+    let params = new HttpParams().set('kind', kind);
+    if (sourceId) { params = params.set('sourceId', sourceId); }
+    if (parentId) { params = params.set('parentId', parentId); }
+    return this.http.get<LinkedRegisterRecord[]>(`${this.records}/by-source`, { params });
   }
 
   create(code: string, request: SaveRegisterRecordRequest): Observable<CreatedResource> {
